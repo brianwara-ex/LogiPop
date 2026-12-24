@@ -193,6 +193,12 @@
         L.audio.setVolume(volume); backing.setVolume(volume);
         e.target.textContent = '🔉 Volume ' + volume * 100 + '%';
       } else if (e.target.closest('[data-help]')) $('.keyboard-host').classList.toggle('no-help');
+      else if (e.target.closest('[data-difficulty]')) {
+        difficulty = e.target.closest('[data-difficulty]').getAttribute('data-difficulty');
+        L.state.set({ difficulty: difficulty });
+        tempoPref = difficultyTempo[difficulty]; game.setDifficulty(difficulty); game.setTempo(tempoPref);
+        root.querySelectorAll('[data-difficulty]').forEach(function (b) { b.classList.toggle('is-selected', b.getAttribute('data-difficulty') === difficulty); });
+      }
       else if (e.target.closest('[data-start]')) start();
       else if (e.target.closest('[data-pause]')) pause();
     });

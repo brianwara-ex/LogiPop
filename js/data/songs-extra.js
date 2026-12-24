@@ -72,4 +72,15 @@
        addChart('kakatua', 'piano', { bpm: 100, notes: L.songs.parse('E4:1 G4:1 ...') });
        addChart('balonku', 'piano', { bpm: 100, notes: L.songs.parse('...') });
      Chart drum otomatis dari melodi:  addChart('balonku', 'drum', drumFrom(notes, 100, 'K-S-K-S-KHSHK-C-')); */
+
+  /* Burung Kakatua (lagu daerah Maluku): versi sederhana untuk latihan, belum dicocokkan dengan partitur resmi. */
+  var KAKATUA = L.songs.parse('G4:1 E4:2 G4:1 C5:2 B4:1 A4:1 G4:2 F4:1 D4:2 F4:1 B4:2 A4:1 G4:3 G4:1 E4:2 G4:1 C5:2 B4:1 A4:3 A4:1 G4:2 F4:1 E4:2 D4:1 C4:3');
+  addChart('kakatua', 'piano', { bpm: 100, notes: KAKATUA });
+  addChart('kakatua', 'drum', drumFrom(KAKATUA, 100, 'K-SK-S'));
+  L.songs.get('kakatua').level = 'Sedang';
+
+  /* Pesta Balon: melodi asli buatan untuk LogiPop. */
+  var BALON = L.songs.parse('C4:1 E4:1 G4:2 A4:1 G4:1 E4:2 F4:1 A4:1 C5:2 B4:1 A4:1 G4:2 E4:1 G4:1 A4:1 F4:1 D4:2 E4:2 D4:1 F4:1 E4:1 D4:1 C4:4');
+  L.songs.register({ id: 'pesta-balon', title: 'Pesta Balon', emoji: '🎈', theme: 'peach', level: 'Mudah',
+    piano: { bpm: 96, notes: BALON }, drum: drumFrom(BALON, 96, 'K-S-K-S-KHSHK-C-') });
 })(window.Logipop = window.Logipop || {});

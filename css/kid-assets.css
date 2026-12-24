@@ -1,0 +1,15 @@
+/* Aset ramah anak (assets/kid). Ganti file SVG untuk mengubah tampilan. */
+.navbar__brand{display:flex;align-items:center;gap:8px;color:var(--ink)}.navbar__brand::before{content:"";width:34px;height:34px;background:url(../assets/kid/logo.svg) center/contain no-repeat}
+.home-mascot{display:flex;justify-content:center;align-items:center;gap:24px;font-size:0;width:auto;height:96px;margin:8px auto;background:none;border:0;box-shadow:none;text-shadow:none;filter:none;animation:none}
+.home-mascot::before,.home-mascot::after{content:"";width:88px;height:88px;background:url(../assets/kid/lion.svg) center/contain no-repeat}.home-mascot::after{background-image:url(../assets/kid/bunny.svg)}
+.song-card[data-id="pelangi"] .song-card__art,.home-song[data-song="pelangi"] span{font-size:0;background:url(../assets/kid/pelangi.svg) center/contain no-repeat;min-height:64px;min-width:64px}
+.song-card[data-id="bintang"] .song-card__art,.home-song[data-song="bintang"] span{font-size:0;background:url(../assets/kid/bintang.svg) center/contain no-repeat;min-height:64px;min-width:64px}
+.song-card[data-id="twinkle"] .song-card__art,.home-song[data-song="twinkle"] span{font-size:0;background:url(../assets/kid/twinkle.svg) center/contain no-repeat;min-height:64px;min-width:64px}
+.song-card[data-id="kakatua"] .song-card__art,.home-song[data-song="kakatua"] span{font-size:0;background:url(../assets/kid/kakatua.svg) center/contain no-repeat;min-height:64px;min-width:64px}
+.song-card[data-id="mary"] .song-card__art,.home-song[data-song="mary"] span{font-size:0;background:url(../assets/kid/mary.svg) center/contain no-repeat;min-height:64px;min-width:64px}
+.song-card[data-id="ode"] .song-card__art,.home-song[data-song="ode"] span{font-size:0;background:url(../assets/kid/ode.svg) center/contain no-repeat;min-height:64px;min-width:64px}
+.song-card[data-id="balonku"] .song-card__art,.song-card[data-id="pesta-balon"] .song-card__art,.home-song[data-song="pesta-balon"] span{font-size:0;background:url(../assets/kid/balon.svg) center/contain no-repeat;min-height:64px;min-width:64px}
+.mode-card[data-id="learning"] .mode-card__icon{font-size:0;width:80px;height:80px;flex:none;margin:0 auto;background:url(../assets/kid/learning.png) center/contain no-repeat}
+.mode-card[data-id="free-play"] .mode-card__icon{font-size:0;width:80px;height:80px;flex:none;margin:0 auto;background:url(../assets/kid/freeplay.png) center/contain no-repeat}
+.mode-card[data-id="challenge"] .mode-card__icon{font-size:0;width:80px;height:80px;flex:none;margin:0 auto;background:url(../assets/kid/challenge.png) center/contain no-repeat}
+.home-mascot span{display:block;position:static;order:2;width:88px;height:88px;font-size:0;background:url(../assets/kid/bear.svg) center/contain no-repeat}.home-mascot::before{order:1}.home-mascot::after{order:3}
