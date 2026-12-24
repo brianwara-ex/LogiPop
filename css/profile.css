@@ -72,3 +72,31 @@
 @media (max-width: 640px) { .p-records li { grid-template-columns: 1fr auto; } .p-rec__meta, .p-rec__stars { display: none; } }
 
 .p-reset { margin-top: 18px; }
+.view--profile{background:#fff5df;background-image:radial-gradient(circle at 8% 12%,rgba(255,209,102,.22) 0 5px,transparent 6px),radial-gradient(circle at 92% 22%,rgba(142,216,240,.25) 0 7px,transparent 8px);background-size:170px 170px,210px 210px}
+.p-family{width:min(100%,1000px);margin-top:16px}
+.p-me__name{font-size:1.3rem;color:var(--ink);overflow-wrap:anywhere}
+.p-kids{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.p-kid{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px;border:2px solid #e2e8f0;border-radius:var(--radius-md);background:#fff}
+.p-kid.is-active{border-color:var(--blue);background:#eff6ff}
+.p-kid__avatar{font-size:2rem}
+.p-kid__info{display:flex;flex-direction:column;flex:1;min-width:100px}
+.p-kid__actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.p-kid__now{font-weight:800;color:var(--blue-deep);font-size:.85rem;padding:0 8px}
+[data-add-profile]:disabled{opacity:.4;cursor:not-allowed}
+.navbar__account{display:flex;align-items:center;gap:10px;min-width:0}
+.navbar__kid{font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.pf{width:min(94vw,440px);max-height:92dvh;padding:22px;border:0;border-radius:var(--radius-lg);box-shadow:var(--shadow-card);color:var(--text)}
+.pf::backdrop{background:rgba(11,18,64,.55)}
+.pf form{display:flex;flex-direction:column;gap:12px}
+.pf h2{color:var(--ink);text-align:center}
+.pf fieldset{border:0;margin:0;padding:0;min-width:0}
+.pf-label,.pf legend{font-weight:800;font-size:.9rem;color:var(--ink);margin-bottom:6px}
+.pf-row{display:flex;flex-wrap:wrap;gap:8px}
+.pf-choice{position:relative;cursor:pointer}
+.pf-choice input{position:absolute;opacity:0}
+.pf-choice span{display:grid;place-items:center;min-width:52px;min-height:48px;padding:0 14px;border:3px solid #e2e8f0;border-radius:14px;font-weight:800}
+.pf-choice input:checked+span{border-color:var(--blue);background:#dbeafe}
+.pf-choice input:focus-visible+span{outline:3px solid #f59e0b;outline-offset:2px}
+.pf-error{color:#b91c1c;font-weight:700;min-height:1.2em}
+.pf-actions{display:flex;justify-content:flex-end;gap:8px}
+.pf-pin{text-align:center;letter-spacing:.5em}

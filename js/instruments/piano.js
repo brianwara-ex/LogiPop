@@ -89,8 +89,8 @@
       return L.PianoKeyboard.create(host, {
         whiteKeys: WHITE,
         blackKeys: BLACK,
-        onNoteOn: function (n) { o.onPlay(n.id); },
-        onNoteOff: function (n) { o.onStop(n.id); }
+        onNoteOn: function (n, source) { o.onPlay(n.id, source); },
+        onNoteOff: function (n, source) { o.onStop(n.id, source); }
       });
     }
   });

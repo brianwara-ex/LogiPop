@@ -10,7 +10,7 @@
       var mode = L.helpers.findMode(L.state.get().mode);
       var cards = L.instruments.all().map(function (i) {
         return '<article class="instrument-card" data-id="' + i.id + '">' +
-          '<div class="instrument-card__art" aria-hidden="true"><img src="' + i.image + '" alt=""></div>' +
+          '<div class="instrument-card__art" aria-hidden="true">' + (i.image ? '<img src="' + i.image + '" alt="">' : '<span class="instrument-card__emoji">' + i.icon + '</span>') + '</div>' +
           '<h2 class="instrument-card__name">' + i.name + '</h2>' +
           '<button class="btn btn--sm ' + (L.instruments.isReady(i.id) ? 'btn--primary">PILIH SEKARANG' : 'btn--muted">Segera hadir') + '</button>' +
         '</article>';

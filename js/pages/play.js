@@ -20,7 +20,9 @@
     var lanes = ins.lanes;
     var laneIds = lanes.map(function (l) { return l.id; });
     var volume = 1;
-    var tempoPref = isChallenge ? 1 : 0.75;
+    var difficulty = (L.state.get().difficulty || 'medium');
+    var difficultyTempo = { easy:0.8, medium:1, hard:1.2 };
+    var tempoPref = isChallenge ? difficultyTempo[difficulty] : 0.75;
     var game = null, phase = 'ready', raf = 0, lastT = performance.now();
     var backing = L.createBacking(chart);
 
@@ -57,8 +59,12 @@
           '<div class="panel">' +
             '<h2 class="panel__title">' + song.title + '</h2>' +
             '<p class="panel__text">' + (isChallenge
-              ? 'Tekan tuts yang sesuai tepat saat balok menyentuh garis. Jaga kombo-mu!'
+              ? 'Pilih tingkat tantangan, lalu tekan nada tepat saat balok menyentuh garis. Jaga kombo-mu!'
               : 'Balok akan berhenti menunggumu. Tekan tuts yang menyala untuk lanjut.') + '</p>' +
+            (isChallenge ? '<div class="difficulty-pick" role="group" aria-label="Tingkat kesulitan">' +
+              '<button type="button" data-difficulty="easy" class="'+(difficulty==='easy'?'is-selected':'')+'">🌱 Mudah</button>' +
+              '<button type="button" data-difficulty="medium" class="'+(difficulty==='medium'?'is-selected':'')+'">⭐ Sedang</button>' +
+              '<button type="button" data-difficulty="hard" class="'+(difficulty==='hard'?'is-selected':'')+'">🔥 Sulit</button></div>' : '') +
             '<button class="btn btn--primary btn--xl" type="button" data-start>Mulai!</button>' +
           '</div>' +
         '</div>' +
@@ -122,7 +128,7 @@
     }
 
     function newGame() {
-      game = L.createGame({ mode: modeId, song: song, lanes: laneIds, tempo: tempoPref, onEvent: onGameEvent });
+      game = L.createGame({ mode: modeId, song: song, lanes: laneIds, tempo: tempoPref, difficulty: difficulty, onEvent: onGameEvent });
       L.currentGame = game;   // untuk debugging di console: Logipop.currentGame
       renderer.reset();
       backing.reset();
@@ -144,6 +150,8 @@
     function show(ov, on) { ov.hidden = !on; }
 
     function start() {
+      if (isChallenge) { tempoPref=difficultyTempo[difficulty]; game.setTempo(tempoPref); }
+      L.audio.unlock();
       phase = 'playing'; lastT = performance.now();
       show(el.ovStart, false); show(el.ovPause, false); show(el.ovResult, false);
     }

@@ -5,6 +5,7 @@
   var ctx = null, master = null, analyser = null;
   var voices = new Map();
   var volume = 1;
+  var lastGestureAt = 0;
 
   function init() {
     if (ctx) return;
@@ -28,7 +29,7 @@
       var inst = L.instruments.get(instrumentId);
       if (!inst || !inst.sound) return;
       init();
-      if (ctx.state === 'suspended') ctx.resume();
+      if (ctx.state === 'suspended') { var resume = ctx.resume(); if (resume && resume.catch) resume.catch(function () {}); }
       var key = voiceKey || noteId;
       L.audio.noteOff(key);
       voices.set(key, inst.sound(ctx, master, noteId, variant));
@@ -46,6 +47,7 @@
       var v = voices.get(voiceKey);
       if (v) { v.release(); voices.delete(voiceKey); }
     },
+    unlock: function () { init(); if (ctx.state === 'suspended') { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); } },
     stopAll: function () {
       voices.forEach(function (v) { v.release(); });
       voices.clear();

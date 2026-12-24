@@ -28,6 +28,8 @@
     var mode = opts.mode, song = opts.song;
     var emit = opts.onEvent || function () {};
     var spb = 60 / song.bpm; // detik per ketuk pada tempo 1
+    var difficulty = opts.difficulty || 'medium';
+    var windowSec = difficulty === 'easy' ? 0.42 : difficulty === 'hard' ? 0.22 : CFG.WINDOW_SEC;
 
     var laneOf = {};
     opts.lanes.forEach(function (id, i) { laneOf[id] = i; });
@@ -52,7 +54,7 @@
       for (var i = 0; i < tiles.length; i++) if (tiles[i].state === 'pending') return tiles[i];
       return null;
     }
-    function windowBeats() { return CFG.WINDOW_SEC * g.tempo / spb; }
+    function windowBeats() { return windowSec * g.tempo / spb; }
 
     function registerHit(t, kind) {
       t.state = 'hit'; t.hitAt = performance.now(); g.stats.hits++;
@@ -60,6 +62,7 @@
     }
 
     g.setTempo = function (v) { g.tempo = v; };
+    g.setDifficulty = function (v) { difficulty=v; windowSec=v==='easy'?0.42:v==='hard'?0.22:CFG.WINDOW_SEC; };
     g.total = function () { return tiles.length; };
     g.done = function () { return g.stats.hits + g.stats.misses; };
     g.nextTarget = function () { return nextPending(); };

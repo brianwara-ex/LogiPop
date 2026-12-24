@@ -19,6 +19,12 @@
         '<section class="page profile">' +
           '<button class="btn btn--ghost btn--sm back" type="button" data-back>‹ Beranda</button>' +
           '<h1 class="title">Profil Pemain</h1>' +
+          '<section class="p-card p-card--wide p-family" aria-label="Kelola profil anak">' +
+            '<h2 class="p-card__title">Profil Anak <span class="p-count" data-profile-count></span></h2>' +
+            '<ul class="p-kids" data-profiles></ul>' +
+            '<button type="button" class="btn btn--primary btn--sm" data-add-profile>+ Buat profil</button> ' +
+            '<button type="button" class="btn btn--ghost btn--sm" data-pin>🔒 PIN orang tua</button>' +
+          '</section>' +
           '<div class="p-grid">' +
 
             '<section class="p-card p-card--wide" aria-labelledby="p-h-hero">' +
@@ -34,8 +40,7 @@
               '<div class="p-me">' +
                 '<div class="p-me__avatar" data-me-avatar aria-hidden="true"></div>' +
                 '<div class="p-me__info">' +
-                  '<label class="p-me__label" for="p-name">Nama pemain</label>' +
-                  '<input id="p-name" class="p-input" type="text" maxlength="16" autocomplete="off" data-name>' +
+                  '<b class="p-me__name" data-me-name></b>' +
                   '<small class="p-me__since" data-since></small>' +
                 '</div>' +
               '</div>' +
@@ -60,10 +65,28 @@
               '<div data-records></div>' +
             '</section>' +
           '</div>' +
-          '<button class="btn btn--ghost btn--sm p-reset" type="button" data-reset>Hapus Data Profil</button>' +
+          '<button class="btn btn--ghost btn--sm p-reset" type="button" data-reset>Reset Progres</button>' +
         '</section>';
 
       var $ = function (s) { return root.querySelector(s); };
+
+      function renderProfiles() {
+        var list = P.listProfiles();
+        $('[data-profile-count]').textContent = list.length + '/' + P.MAX_PROFILES;
+        $('[data-add-profile]').disabled = list.length >= P.MAX_PROFILES;
+        $('[data-profiles]').innerHTML = list.length ? list.map(function (p) {
+          var n = esc(p.name);
+          return '<li class="p-kid' + (p.active ? ' is-active' : '') + '" data-id="' + esc(p.id) + '">' +
+            '<span class="p-kid__avatar" aria-hidden="true">' + esc(p.avatar) + '</span>' +
+            '<span class="p-kid__info"><b>' + n + '</b><small>' + (p.age ? p.age + ' tahun' : 'Umur belum diisi') + '</small></span>' +
+            '<span class="p-kid__actions">' +
+              (p.active ? '<span class="p-kid__now">✓ Aktif</span>' : '<button type="button" class="btn btn--primary btn--sm" data-act="pick" aria-label="Pilih ' + n + '">Pilih</button>') +
+              '<button type="button" class="btn btn--ghost btn--sm" data-act="edit" aria-label="Edit ' + n + '">Edit</button>' +
+              '<button type="button" class="btn btn--ghost btn--sm" data-act="delete" aria-label="Hapus ' + n + '">Hapus</button>' +
+            '</span></li>';
+        }).join('') : '<li class="p-empty">Belum ada profil. Kamu sedang bermain sebagai tamu.</li>';
+        $('[data-me-name]').textContent = P.activeProfileId() ? P.get().name : 'Tamu';
+      }
 
       /* ---------- Pahlawan ---------- */
       function renderHeroes() {
@@ -143,19 +166,34 @@
       /* ---------- Event ---------- */
       $('[data-back]').addEventListener('click', function () { ctx.go('/'); });
 
+      $('[data-add-profile]').addEventListener('click', function () { L.profileForm.open(); });
+      $('[data-pin]').addEventListener('click', function () { L.parentPin.change(); });
+      $('[data-profiles]').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-act]');
+        if (!b) return;
+        var id = b.closest('[data-id]').getAttribute('data-id'), act = b.getAttribute('data-act');
+        var p = P.listProfiles().find(function (x) { return x.id === id; });
+        if (!p) return;
+        if (act === 'edit') { L.parentPin.require(function () { L.profileForm.open(id); }); return; }
+        if (act === 'pick') { P.switchProfile(id); L.toast.show('Halo, ' + p.name + '!'); }
+        else {
+          L.parentPin.require(function () {
+            if (!window.confirm('Hapus profil ' + p.name + ' beserta semua progresnya? Tindakan ini tidak bisa dibatalkan.')) return;
+            P.deleteProfile(id); L.toast.show('Profil ' + p.name + ' dihapus.'); ctx.go('/profile');
+          });
+          return;
+        }
+        ctx.go('/profile');
+      });
+
       $('[data-heroes]').addEventListener('click', function (e) {
         var b = e.target.closest('[data-avatar]');
         if (!b) return;
         P.setAvatar(b.getAttribute('data-avatar'));
-        renderHeroes();
+        renderHeroes(); renderProfiles();
       });
       $('[data-prev]').addEventListener('click', function () { start--; renderHeroes(); });
       $('[data-next]').addEventListener('click', function () { start++; renderHeroes(); });
-
-      var nameInput = $('[data-name]');
-      nameInput.value = P.get().name;
-      nameInput.addEventListener('change', function () { nameInput.value = P.setName(nameInput.value); });
-      nameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') nameInput.blur(); });
 
       root.querySelectorAll('[data-vol]').forEach(function (inp) {
         inp.addEventListener('input', function () {
@@ -172,19 +210,21 @@
       var resetBtn = $('[data-reset]'), armed = false;
       resetBtn.addEventListener('click', function () {
         if (!armed) {
-          armed = true; resetBtn.textContent = 'Klik lagi untuk menghapus semua data';
-          resetTimer = setTimeout(function () { armed = false; resetBtn.textContent = 'Hapus Data Profil'; }, 3500);
+          armed = true; resetBtn.textContent = 'Klik lagi untuk mereset progres';
+          resetTimer = setTimeout(function () { armed = false; resetBtn.textContent = 'Reset Progres'; }, 3500);
           return;
         }
-        clearTimeout(resetTimer); armed = false; resetBtn.textContent = 'Hapus Data Profil';
-        P.reset(); nameInput.value = P.get().name; start = 0;
-        renderHeroes(); renderProfile(); renderRecords(); renderSettings();
-        L.toast.show('Data profil dihapus.');
+        clearTimeout(resetTimer); armed = false; resetBtn.textContent = 'Reset Progres';
+        L.parentPin.require(function () {
+        P.reset(); start = 0;
+        renderProfiles(); renderHeroes(); renderProfile(); renderRecords(); renderSettings();
+        L.toast.show('Progres profil aktif direset.');
+        });
       });
 
       var idx = P.AVATARS.indexOf(P.get().avatar);
       start = Math.max(0, idx - 2);
-      renderHeroes(); renderProfile(); renderRecords(); renderSettings();
+      renderProfiles(); renderHeroes(); renderProfile(); renderRecords(); renderSettings();
 
       return function cleanup() { clearTimeout(resetTimer); clearTimeout(testTimer); L.audio.noteOff('profile-test'); };
     }

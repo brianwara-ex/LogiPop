@@ -39,8 +39,8 @@
         '</section>';
 
       var controller = ins.createController(root.querySelector('.keyboard-host'), {
-        onPlay: function (n) { held.add(n); L.audio.noteOn(id, n, n, variant); controls.log('on', n); },
-        onStop: function (n) { held.delete(n); L.audio.noteOff(n); controls.log('off', n); }
+        onPlay: function (n, source) { held.add(n); L.audio.noteOn(id, n, source || n, variant); controls.log('on', n); },
+        onStop: function (n, source) { held.delete(n); L.audio.noteOff(source || n); controls.log('off', n); }
       });
 
       controls = L.createRecorderControls({

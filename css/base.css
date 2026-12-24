@@ -60,3 +60,5 @@ h1, h2, p {
     transition-duration: .01ms !important;
   }
 }
+/* LogiPop shared page canvas: consistent on profile and tutorial */
+.view--profile,.view--tutorial{background-color:#fff5df;background-image:radial-gradient(circle at 8% 12%,rgba(255,209,102,.22) 0 5px,transparent 6px),radial-gradient(circle at 92% 22%,rgba(142,216,240,.25) 0 7px,transparent 8px),radial-gradient(circle at 12% 88%,rgba(201,181,240,.2) 0 6px,transparent 7px);background-size:170px 170px,210px 210px,190px 190px;}

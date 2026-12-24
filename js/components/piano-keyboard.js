@@ -67,10 +67,11 @@
 
     function onPointerDown(e) {
       var k = e.target.closest('[data-note]');
-      if (!k) return;
+      if (!k || pointers.has(e.pointerId)) return;
       e.preventDefault();
       var id = k.getAttribute('data-note');
       pointers.set(e.pointerId, id);
+      if (piano.setPointerCapture) { try { piano.setPointerCapture(e.pointerId); } catch (err) {} }
       noteOn(id, 'pointer:' + e.pointerId);
     }
     function onPointerMove(e) {
@@ -78,13 +79,14 @@
       var prev = pointers.get(e.pointerId);
       var next = noteAt(e.clientX, e.clientY);
       if (next === prev) return;
-      noteOff(prev, 'pointer:' + e.pointerId);
-      if (next) { pointers.set(e.pointerId, next); noteOn(next, 'pointer:' + e.pointerId); }
-      else pointers.delete(e.pointerId);
+      if (prev) noteOff(prev, 'pointer:' + e.pointerId);
+      pointers.set(e.pointerId, next);
+      if (next) noteOn(next, 'pointer:' + e.pointerId);
     }
     function onPointerUp(e) {
       if (!pointers.has(e.pointerId)) return;
-      noteOff(pointers.get(e.pointerId), 'pointer:' + e.pointerId);
+      var id = pointers.get(e.pointerId);
+      if (id) noteOff(id, 'pointer:' + e.pointerId);
       pointers.delete(e.pointerId);
     }
 
@@ -106,6 +108,7 @@
       noteOff(byKey[k].id, 'key:' + k);
     }
 
+    piano.style.touchAction = 'none';
     piano.addEventListener('pointerdown', onPointerDown);
     piano.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
