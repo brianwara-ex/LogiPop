@@ -1,0 +1,10 @@
+/* ===== Tutorial ===== */
+.view--tutorial { background: #eaf3fb; }
+.dcards { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 24px 0; }
+.dcard { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 120px; padding: 14px 8px; background: #fff; border: 3px solid transparent; border-radius: var(--radius-md); box-shadow: var(--shadow-card); text-align: center; }
+.dcard img { height: 70px; max-width: 100%; object-fit: contain; }
+.dcard--big { width: 200px; padding: 24px 12px; }
+.dcard--big i { font-size: 3rem; font-style: normal; }
+.dcard.is-on { border-color: var(--c); }
+.dcard kbd { color: #fff; }
+.view--tutorial .keyboard-host { max-width: 700px; margin-bottom: 20px; }

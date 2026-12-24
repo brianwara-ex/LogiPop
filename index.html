@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logipop</title>
+  <meta name="description" content="Logipop — ayo main musik bersama!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Gaya: urutan penting -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/free-play.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/tutorial.css">
+  <link rel="stylesheet" href="css/instruments/piano.css">
+  <link rel="stylesheet" href="css/instruments/drum.css">
+  <link rel="stylesheet" href="css/instruments/drum-stage.css">
+  <link rel="stylesheet" href="css/profile.css">
+</head>
+<body>
+  <div id="app">
+    <header id="navbar"></header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+  <div id="toast-root" role="status" aria-live="polite"></div>
+
+  <!-- Inti -->
+  <script src="js/core/config.js"></script>
+  <script src="js/core/state.js"></script>
+  <script src="js/core/router.js"></script>
+  <!-- Audio & data -->
+  <script src="js/audio/engine.js"></script>
+  <script src="js/audio/recorder.js"></script>
+  <script src="js/data/songs.js"></script>
+  <script src="js/data/songs-extra.js"></script>
+  <!-- Komponen -->
+  <script src="js/components/navbar.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/piano-keyboard.js"></script>
+  <script src="js/components/drum-kit.js"></script>
+  <script src="js/components/recorder-controls.js"></script>
+  <script src="js/components/wave.js"></script>
+  <!-- Alat musik: tambah alat baru cukup di sini -->
+  <script src="js/instruments/registry.js"></script>
+  <script src="js/instruments/piano.js"></script>
+  <script src="js/instruments/xylophone.js"></script>
+  <script src="js/instruments/drum.js"></script>
+  <!-- Permainan -->
+  <script src="js/game/rules.js"></script>
+  <script src="js/game/tile-renderer.js"></script>
+  <script src="js/game/backing.js"></script>
+  <script src="js/game/drum-stage.js"></script>
+  <script src="js/profile/profile-store.js"></script>
+  <script src="js/profile/profile-hooks.js"></script>
+  <!-- Halaman, sesuai alur -->
+  <script src="js/pages/home.js"></script>
+  <script src="js/pages/mode-select.js"></script>
+  <script src="js/pages/instrument-select.js"></script>
+  <script src="js/pages/song-select.js"></script>
+  <script src="js/pages/free-play.js"></script>
+  <script src="js/pages/play.js"></script>
+  <script src="js/pages/tutorial.js"></script>
+  <script src="js/pages/profile.js"></script>
+  <!-- Mulai -->
+  <script src="js/main.js"></script>
+</body>
+</html>

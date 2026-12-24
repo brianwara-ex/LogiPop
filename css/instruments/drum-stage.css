@@ -1,0 +1,18 @@
+/* ===== Permainan drum: titik jatuh + drum kit (hanya berlaku untuk .game--drum) ===== */
+.game.game--drum { background: #eaf3fb; color: var(--text); }
+
+/* judul atas */
+.game--drum .game__hud { grid-template-columns: 1fr auto 1fr; background: #fff; padding: 8px 16px; }
+.game--drum .hud__left, .game--drum .hud__mid, .game--drum .hud__right .stars, .game--drum .combo { display: none; }
+.game--drum .drum-head { grid-column: 2; grid-row: 1; text-align: center; font-weight: 800; }
+.game--drum .hud__right { grid-column: 3; grid-row: 1; }
+.game--drum .hud__right .btn { background: #eef3fb; }
+
+/* jalur, pesan, drum kit */
+.game--drum .game__board { width: 100%; padding: 0; }
+.game--drum .game__lanes { flex: none; height: clamp(110px, 22vh, 190px); min-height: 0; background: #1e2a4a; }
+.game--drum .drum-msg { display: grid; grid-template-columns: 1fr auto 1fr; min-height: 40px; padding: 8px 16px; font-weight: 800; }
+.drum-msg span:first-child { color: #ea580c; }
+.drum-msg span:last-child { color: #f5b301; text-align: right; }
+.game.game--drum .keyboard-host.stage--drum { flex: 1; display: flex; align-items: flex-end; justify-content: center; max-width: 100%; margin: 0; padding: 44px 8px 24px; background: none; border-radius: 0; }
+.game.game--drum .kit { width: min(100%, 1000px, 100vh); }
