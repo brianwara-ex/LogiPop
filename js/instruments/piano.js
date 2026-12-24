@@ -80,6 +80,7 @@
   L.instruments.register({
     id: 'piano', name: 'Piano Ceria', icon: '🎹', theme: 'sun', image: 'assets/images/piano.png',
     lanes: WHITE,
+    blackLanes: BLACK,
     keyHelp: 'A–K dan W E T Y U',
     variants: [{ label: 'Piano' }, { label: 'Flute', soon: true }, { label: 'Funny Sounds', soon: true }],
     sound: function (ctx, dest, noteId) {

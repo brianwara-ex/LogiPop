@@ -33,6 +33,7 @@
     }
 
     var view = document.getElementById('view');
+    document.body.dataset.page = path.slice(1) || 'home';
     view.innerHTML = '';
     view.className = 'view ' + (page.viewClass || '');
     document.title = (page.title ? page.title + ' · ' : '') + 'Logipop';

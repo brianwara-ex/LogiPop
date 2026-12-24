@@ -60,6 +60,10 @@
               '<button class="btn btn--primary btn--sm p-test" type="button" data-test>🔊 Coba suara</button>' +
             '</section>' +
 
+            '<section class="p-card p-card--wide" aria-label="Tombol keyboard">' +
+              '<h2 class="p-card__title">Tombol Keyboard</h2><div data-keys></div>' +
+            '</section>' +
+
             '<section class="p-card p-card--wide" aria-label="Rekor terbaik">' +
               '<h2 class="p-card__title">Rekor Terbaik</h2>' +
               '<div data-records></div>' +
@@ -221,6 +225,8 @@
         L.toast.show('Progres profil aktif direset.');
         });
       });
+
+      L.keys.mount($('[data-keys]'));
 
       var idx = P.AVATARS.indexOf(P.get().avatar);
       start = Math.max(0, idx - 2);

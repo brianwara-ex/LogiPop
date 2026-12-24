@@ -1,0 +1,22 @@
+/* Animasi: latar per halaman (assets/anim) dan alat musik. */
+#view::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:url(../assets/anim/notes.svg) center/cover no-repeat;opacity:.6}
+#view>.page,#view>.home{position:relative;z-index:1}
+body[data-page="home"] #view::after{background-image:url(../assets/anim/balloons.svg);opacity:0.7}
+body[data-page="mode"] #view::after{background-image:url(../assets/anim/bubbles.svg);opacity:0.8}
+body[data-page="instrument"] #view::after{background-image:url(../assets/anim/notes.svg);opacity:0.7}
+body[data-page="song"] #view::after{background-image:url(../assets/anim/stars.svg);opacity:0.9}
+body[data-page="profile"] #view::after{background-image:url(../assets/anim/clouds.svg);opacity:0.9}
+body[data-page="tutorial"] #view::after{background-image:url(../assets/anim/bubbles.svg);opacity:0.8}
+body[data-page="tutorial-learn"] #view::after{background-image:url(../assets/anim/notes.svg);opacity:0.35}
+body[data-page="free-play"] #view::after{background-image:url(../assets/anim/notes.svg);opacity:0.3}
+body[data-page="play"] #view::after{background-image:url(../assets/anim/stars.svg);opacity:0.3}
+.instrument-card__art img,.dcard--big i{animation:pantul 1.8s ease-in-out infinite}
+[data-id="xylophone"] .instrument-card__art img,[data-ins="xylophone"] i{animation-name:goyang}
+[data-id="drum"] .instrument-card__art img,[data-ins="drum"] i{animation-name:dentum;animation-duration:1s}
+[data-id="melodica"] .instrument-card__art img,[data-ins="melodica"] i{animation-name:ayun;animation-duration:2.6s}
+.dcard--big i{display:inline-block}
+.key.is-active,.xylo-bar.is-active{filter:brightness(1.15);animation:getar .25s}
+@keyframes pantul{50%{transform:translateY(-10px)}}@keyframes goyang{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes dentum{15%{transform:scale(1.08)}30%{transform:scale(1)}}@keyframes ayun{50%{transform:translateY(-6px) rotate(4deg) scale(1.03)}}
+@keyframes getar{50%{translate:0 3px}}
+@media(prefers-reduced-motion:reduce){.instrument-card__art img,.dcard--big i{animation:none}}
