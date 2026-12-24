@@ -220,3 +220,382 @@
 .song-card__name { font-size: 1rem; font-weight: 800; color: var(--text); }
 .song-card.is-soon .song-card__art { filter: grayscale(.6); opacity: .75; }
 .btn--muted { background: #e5e7eb; color: #6b7280; }
+
+/* =====================================
+   LOGIPOP - RESPONSIVE MOBILE FIX
+   ===================================== */
+
+/* Mencegah elemen melebar keluar layar */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+#app,
+#view {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Halaman dengan background scene */
+.view--scene {
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Area halaman umum */
+.page {
+  width: 100%;
+  min-width: 0;
+  padding: 20px 16px 40px;
+}
+
+/* Grid kartu */
+.card-grid {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.card-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.mode-card,
+.instrument-card,
+.song-card {
+  min-width: 0;
+}
+
+/* Gambar instrumen */
+.instrument-card__art img {
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* =====================================
+   HOME PAGE
+   ===================================== */
+
+.home-page {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: 28px 24px 40px;
+}
+
+.home-hero {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+}
+
+.home-hero__copy,
+.home-hero__art {
+  min-width: 0;
+}
+
+.home-feature-grid {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+.home-feature {
+  min-width: 0;
+}
+
+.home-feature__body {
+  min-width: 0;
+}
+
+.home-feature__body strong,
+.home-feature__body small {
+  overflow-wrap: anywhere;
+}
+
+/* =====================================
+   TABLET
+   ===================================== */
+
+@media (max-width: 900px) {
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-page {
+    padding-inline: 20px;
+  }
+
+  .home-hero {
+    grid-template-columns: 1fr 0.8fr;
+    padding: 32px;
+  }
+
+  .home-hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+  }
+}
+
+/* =====================================
+   MOBILE
+   ===================================== */
+
+@media (max-width: 600px) {
+  .page {
+    padding: 18px 14px 32px;
+  }
+
+  .title {
+    font-size: clamp(1.7rem, 7vw, 2.2rem);
+    line-height: 1.15;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .back {
+    margin-bottom: 16px;
+  }
+
+  /* Home */
+  .home-page {
+    width: 100%;
+    padding: 16px 14px 32px;
+  }
+
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+    padding: 28px 20px 12px;
+    border-radius: 24px;
+    gap: 8px;
+  }
+
+  .home-hero h1 {
+    font-size: clamp(2.15rem, 9vw, 3rem);
+    line-height: 1.08;
+  }
+
+  .home-hero__copy > p {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    margin-top: 12px;
+  }
+
+  .home-hero .btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    margin-top: 20px;
+  }
+
+  .home-hero__note {
+    margin-top: 16px;
+    font-size: 0.8rem;
+  }
+
+  .home-hero__art {
+    min-height: 155px;
+  }
+
+  .poppy-placeholder {
+    width: 125px;
+    font-size: 7.5rem;
+  }
+
+  .speech-bubble {
+    top: 5%;
+    right: 3%;
+    padding: 9px 12px;
+    font-size: 0.78rem;
+  }
+
+  .decor--one {
+    left: 12%;
+    top: 8%;
+  }
+
+  .decor--two {
+    left: 8%;
+    bottom: 12%;
+  }
+
+  .decor--three {
+    right: 10%;
+    bottom: 8%;
+  }
+
+  /* Section pilihan */
+  .home-section {
+    margin-top: 28px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+
+  .section-heading h2 {
+    font-size: 1.65rem;
+    line-height: 1.15;
+  }
+
+  .section-hint {
+    font-size: 0.8rem;
+  }
+
+  .home-feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .home-feature {
+    min-height: 100px;
+    padding: 15px;
+    gap: 12px;
+    border-radius: 18px;
+  }
+
+  .home-feature__icon {
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    font-size: 1.8rem;
+  }
+
+  .home-feature__body strong {
+    font-size: 1.08rem;
+  }
+
+  .home-feature__body small {
+    font-size: 0.78rem;
+  }
+
+  .home-feature__arrow {
+    font-size: 1.1rem;
+  }
+
+  /* Pesan motivasi */
+  .home-bottom {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 18px;
+    gap: 10px;
+  }
+
+  .home-bottom__stars {
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
+
+  .home-bottom strong {
+    font-size: 0.95rem;
+    line-height: 1.3;
+  }
+
+  .home-bottom p {
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  .home-bottom__sparkle {
+    font-size: 1.3rem;
+  }
+
+  /* Kartu mode, instrumen, dan lagu */
+  .card-grid,
+  .card-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 100%;
+    margin-top: 22px;
+  }
+
+  .mode-card {
+    padding: 20px 12px;
+    border-radius: 20px;
+  }
+
+  .mode-card__icon {
+    font-size: 2.8rem;
+  }
+
+  .mode-card__title {
+    font-size: 1rem;
+  }
+
+  .mode-card__sub {
+    font-size: 0.78rem;
+  }
+
+  .instrument-card,
+  .song-card {
+    padding: 10px 10px 14px;
+    gap: 10px;
+    border-radius: 18px;
+  }
+
+  .instrument-card__name,
+  .song-card__name {
+    font-size: 0.9rem;
+  }
+
+  .instrument-card__art,
+  .song-card__art {
+    border-radius: 14px;
+  }
+
+  .soon-card {
+    width: 100%;
+    padding: 26px 20px;
+  }
+}
+
+/* HP dengan lebar sangat kecil */
+@media (max-width: 380px) {
+  .home-page {
+    padding-inline: 12px;
+  }
+
+  .home-hero {
+    padding-inline: 16px;
+  }
+
+  .card-grid,
+  .card-grid--4 {
+    gap: 9px;
+  }
+
+  .mode-card {
+    padding-inline: 8px;
+  }
+
+  .home-feature {
+    padding: 13px 11px;
+  }
+
+  .home-feature__icon {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+  }
+}
+
+/* HP portrait: jangan paksa konten memenuhi tinggi layar */
+@media (max-width: 600px) and (orientation: portrait) {
+  .home {
+    padding: 24px 14px 40px;
+    gap: 24px;
+  }
+}
