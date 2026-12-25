@@ -2,7 +2,7 @@
   "firestore": { "rules": "firestore.rules" },
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", "firestore.rules", "README.md", "js/firebase/config*.js", "**/.*", "**/*service-account*.json", "**/*firebase-adminsdk*.json", "**/node_modules/**"],
+    "ignore": ["firebase.json", "vercel.json", "firestore.rules", "README.md", "dist/**", "docs/**", "scripts/**", "js/firebase/config*.js", "**/.*", "**/*service-account*.json", "**/*firebase-adminsdk*.json", "**/node_modules/**"],
     "headers": [
       {
         "source": "**",

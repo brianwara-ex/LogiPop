@@ -13,3 +13,7 @@ js/firebase/config.js
 .firebaserc
 firebase-debug.log
 firestore-debug.log
+
+# Hasil build Vercel (berisi config.js)
+dist/
+.vercel/
