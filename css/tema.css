@@ -81,6 +81,8 @@ img, svg { max-width: 100%; }
 .muka .lambai, .muka .mulut-t, .muka .ekor { display: none; }
 @media (max-width: 1023px) { .navbar { grid-template-columns: auto 1fr; } .navbar__menu { display: none; } }
 @media (max-width: 599px) { .navbar { gap: 8px; } .navbar__brand img { width: 128px; } .navbar__account { gap: 8px; } .navbar .btn--sm { padding: 0 14px; font-size: 18px; } }
+/* ponsel kecil: logo memakai sisa ruang di kiri tombol (248px = tombol, jarak, dan tepi), area sentuhnya tetap 44px lebih */
+@media (max-width: 374px) { .navbar__brand { padding: 10px 0; } .navbar__brand img { width: calc(100vw - 248px); } }
 
 /* ---------- Kerangka halaman ----------
    .kotak = kartu putih. .kotak--halaman = judul mengambang di atas langit, isinya kartu putih.

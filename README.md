@@ -48,6 +48,8 @@ Yang dipakai website hanya file yang dimuat `index.html`. Urutan `<script>` di s
     assets/songs/    tempat MP3 pengiring (opsional)
     firestore.rules  aturan akses database
     firebase.json    pengaturan Firebase Hosting dan header keamanan
+    vercel.json      pengaturan Vercel, dengan header keamanan yang sama
+    scripts/vercel.mjs   menyiapkan folder dist/ saat deploy di Vercel
 
 ## Mengubah tampilan
 - **Warna dan ukuran:** ubah variabel di bagian atas `css/tema.css`. Semua halaman ikut berubah.
@@ -106,9 +108,25 @@ Menyiapkannya:
 2. Buat database Firestore, lalu tempel isi `firestore.rules` ke tab Rules.
 3. Salin `js/firebase/config.example.js` menjadi `js/firebase/config.js`, lalu isi `apiKey`, `authDomain`, `projectId`, dan `appId`.
 
-Di Firebase Hosting, pengaturan ini dibaca otomatis, jadi `config.js` tidak ikut diunggah. Di hosting lain, `config.js` perlu diunggah sendiri.
+Di Firebase Hosting, pengaturan ini dibaca otomatis, jadi `config.js` tidak ikut diunggah. Di Vercel, lihat bagian berikutnya.
 
 **Keamanan**
 - `config.js` tidak masuk Git. `apiKey` web bukan rahasia; yang melindungi data adalah `firestore.rules`.
 - File service account adalah rahasia dan tidak dibutuhkan website ini. Jangan simpan di folder ini.
 - Kata sandi tidak bisa direset lewat email, jadi orang tua perlu mencatatnya.
+
+## Memasang di Vercel
+1. Di Vercel, pilih Add New > Project, lalu impor repo GitHub ini. Pengaturan build dibaca dari `vercel.json`, jadi tidak perlu diubah.
+2. Buka Settings > Environment Variables, lalu isi nama berikut dengan nilai dari `js/firebase/config.js` di komputermu.
+
+| Nama | Nilai |
+|---|---|
+| `FIREBASE_API_KEY` | `apiKey` |
+| `FIREBASE_AUTH_DOMAIN` | `authDomain` |
+| `FIREBASE_PROJECT_ID` | `projectId` |
+| `FIREBASE_APP_ID` | `appId` |
+| `FIREBASE_APP_CHECK_KEY` | `appCheckKey`, boleh tidak dibuat |
+
+3. Deploy ulang setelah mengisi atau mengubahnya, karena nilainya dibaca saat build.
+
+Kalau mengubah header keamanan, ubah di `vercel.json` dan `firebase.json` sekaligus.
