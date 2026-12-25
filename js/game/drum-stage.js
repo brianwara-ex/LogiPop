@@ -35,6 +35,14 @@
     var score = head.querySelector('b');
     var combo = bar.children[0], msg = bar.children[1], stars = bar.children[2];
     var note = 'Siap-siap…';
+    var BEATS = 3.5;   // lebih sedikit ketuk terlihat = jarak antar titik lebih lega
+    canvas.style.touchAction = 'none';
+    canvas.onpointerdown = function (e) {   // seluruh lajur bisa diketuk, bukan hanya gambar drum
+      var box = canvas.getBoundingClientRect();
+      var lane = lanes[Math.floor((e.clientX - box.left) / box.width * lanes.length)];
+      var pad = lane && game_.querySelector('[data-pad="' + lane.id + '"]');
+      if (pad) pad.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+    };
     function set(el, text) { if (el.textContent !== text) el.textContent = text; }
 
     function resize() {
@@ -74,15 +82,17 @@
       // titik nada: tepat di tombol saat waktunya ditekan
       var hitY = h * 0.89 - 1;
       game.tiles.forEach(function (t) {
-        var y = hitY * (1 - (t.beat - game.cur) / L.GAME_CONFIG.VISIBLE_BEATS);
-        if (y < -12 || y > h + 12) return;
+        var y = hitY * (1 - (t.beat - game.cur) / BEATS);
+        if (y < -32 || y > h + 32) return;
         var alpha = t.state === 'hit' ? 1 - (now - t.hitAt) / 250 : t.state === 'miss' ? 0.35 : 1;
         if (alpha <= 0) return;
         c.globalAlpha = alpha;
         c.fillStyle = t.state === 'miss' ? '#8892b0' : lanes[t.lane].color;
         c.beginPath();
-        c.arc((t.lane + 0.5) * laneW, y, 11, 0, Math.PI * 2);
+        var rad = Math.max(16, Math.min(30, laneW * 0.4, hitY / BEATS * 0.3));
+        c.arc((t.lane + 0.5) * laneW, y, rad, 0, Math.PI * 2);
         c.fill();
+        c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke();
         c.globalAlpha = 1;
       });
 

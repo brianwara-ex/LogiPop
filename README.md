@@ -32,6 +32,8 @@ MP3 belum disertakan: taruh `pelangi.mp3` dan `bintang-kecil.mp3` di `assets/son
 
 
 ## Pembaruan LogiPop
+- Long note (2 ketuk atau lebih) harus ditahan di Piano dan Melodika. Umur 4–8 menentukan kesulitan awal. Titik drum lebih besar.
+- Jalankan: buka folder di VS Code, pasang ekstensi Live Server, klik kanan index.html > Open with Live Server.
 - PIN orang tua (4 angka) untuk edit, hapus, dan reset progres. Lupa PIN: jawab soal perkalian. Ini pengaman dari anak, bukan keamanan data.
 - Sign Up berfungsi: nama, umur 4–6, dan avatar; profil bisa dipilih, diedit, dan dihapus di halaman Profil. Tanpa profil, anak bermain sebagai Tamu.
 - Profil anak lokal: hingga 5 profil, progres dan pengaturan terpisah per profil. Tidak memerlukan login.

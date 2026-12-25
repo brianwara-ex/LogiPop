@@ -20,9 +20,13 @@
     var lanes = ins.lanes;
     var laneIds = lanes.map(function (l) { return l.id; });
     var volume = 1;
-    var difficulty = (L.state.get().difficulty || 'medium');
+    var kid = L.profile.listProfiles().find(function (p) { return p.active; });
+    var age = (kid && kid.age) || 6;
+    var owner = kid ? kid.id : 'guest';
+    var difficulty = (s.difficultyFor === owner && s.difficulty) || (age <= 5 ? 'easy' : age <= 7 ? 'medium' : 'hard');
+    var canHold = instrumentId === 'piano' || instrumentId === 'melodica';
     var difficultyTempo = { easy:0.8, medium:1, hard:1.2 };
-    var tempoPref = isChallenge ? difficultyTempo[difficulty] : 0.75;
+    var tempoPref = isChallenge ? difficultyTempo[difficulty] : (age <= 5 ? 0.6 : age <= 7 ? 0.75 : 0.9);
     var game = null, phase = 'ready', raf = 0, lastT = performance.now();
     var backing = L.createBacking(chart);
 
@@ -116,7 +120,9 @@
     var renderer = L.createTileRenderer($('[data-canvas]'), lanes);
 
     function onGameEvent(type, d) {
-      if (type === 'hit') {
+      if (type === 'hold') renderer.addFeedback('Tahan!', d.lane, '#fde047');
+      else if (type === 'dropped') renderer.addFeedback('Tahan lebih lama', d.lane, '#fca5a5');
+      else if (type === 'hit') {
         if (d.kind === 'perfect') renderer.addFeedback('Sempurna!', d.lane, '#fde047');
         else if (d.kind === 'good') renderer.addFeedback('Bagus!', d.lane, '#86efac');
         else renderer.addFeedback('Benar!', d.lane, '#86efac');
@@ -128,7 +134,7 @@
     }
 
     function newGame() {
-      game = L.createGame({ mode: modeId, song: song, lanes: laneIds, tempo: tempoPref, difficulty: difficulty, onEvent: onGameEvent });
+      game = L.createGame({ mode: modeId, song: song, lanes: laneIds, tempo: tempoPref, difficulty: difficulty, hold: canHold, holdRatio: age <= 5 ? 0.6 : 0.8, onEvent: onGameEvent });
       L.currentGame = game;   // untuk debugging di console: Logipop.currentGame
       renderer.reset();
       backing.reset();
@@ -143,7 +149,7 @@
         var lane = laneIds.indexOf(id);
         if (lane !== -1) game.press(lane);   // nada di luar lajur (tuts hitam) hanya berbunyi
       },
-      onStop: function (id) { L.audio.noteOff(id); }
+      onStop: function (id) { L.audio.noteOff(id); if (phase === 'playing') game.release(laneIds.indexOf(id)); }
     });
 
     /* ---------- Alur fase: ready → playing ⇄ paused → done ---------- */
@@ -157,7 +163,7 @@
     }
     function pause() {
       if (phase !== 'playing') return;
-      phase = 'paused'; L.audio.stopAll(); backing.pause(); show(el.ovPause, true);
+      phase = 'paused'; game.cancelHolds(); L.audio.stopAll(); backing.pause(); show(el.ovPause, true);
     }
     function resume() { if (phase === 'paused') start(); }
     function restart() { newGame(); start(); }
@@ -195,7 +201,7 @@
       } else if (e.target.closest('[data-help]')) $('.keyboard-host').classList.toggle('no-help');
       else if (e.target.closest('[data-difficulty]')) {
         difficulty = e.target.closest('[data-difficulty]').getAttribute('data-difficulty');
-        L.state.set({ difficulty: difficulty });
+        L.state.set({ difficulty: difficulty, difficultyFor: owner });
         tempoPref = difficultyTempo[difficulty]; game.setDifficulty(difficulty); game.setTempo(tempoPref);
         root.querySelectorAll('[data-difficulty]').forEach(function (b) { b.classList.toggle('is-selected', b.getAttribute('data-difficulty') === difficulty); });
       }
@@ -208,6 +214,7 @@
     }
     function onVisibility() { if (document.hidden) pause(); }
     window.addEventListener('keydown', onKey);
+    window.addEventListener('blur', pause);
     document.addEventListener('visibilitychange', onVisibility);
 
     if (el.tempo) {
@@ -268,6 +275,7 @@
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('blur', pause);
       document.removeEventListener('visibilitychange', onVisibility);
       controller.destroy();
       backing.pause();

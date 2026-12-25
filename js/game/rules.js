@@ -47,20 +47,32 @@
       tempo: opts.tempo || 1,
       cur: -CFG.VISIBLE_BEATS,
       waiting: false, finished: false,
-      stats: { score: 0, combo: 0, maxCombo: 0, hits: 0, perfect: 0, good: 0, misses: 0, wrong: 0 }
+      stats: { score: 0, combo: 0, maxCombo: 0, hits: 0, perfect: 0, good: 0, misses: 0, wrong: 0, dropped: 0 }
     };
 
     function nextPending() {
       for (var i = 0; i < tiles.length; i++) if (tiles[i].state === 'pending') return tiles[i];
       return null;
     }
+    var holding = [];
+    var canHold = !!opts.hold, need = opts.holdRatio || 0.8;
+    function isLong(t) { return canHold && t.dur >= 2; }
+    function startHold(t) { t.state = 'holding'; t.held = 0; holding.push(t); g.stats.hits++; emit('hold', { lane: t.lane }); }
+    function endHold(t, full) {
+      holding.splice(holding.indexOf(t), 1);
+      t.state = 'hit'; t.hitAt = performance.now();
+      if (full) { g.stats.score += 50; emit('hit', { lane: t.lane, kind: 'held' }); }
+      else { g.stats.dropped++; g.stats.combo = 0; emit('dropped', { lane: t.lane }); }
+    }
     function windowBeats() { return windowSec * g.tempo / spb; }
 
     function registerHit(t, kind) {
+      if (isLong(t)) { startHold(t); return; }
       t.state = 'hit'; t.hitAt = performance.now(); g.stats.hits++;
       emit('hit', { lane: t.lane, kind: kind });
     }
 
+    g.holdRatio = need; g.isLong = isLong;
     g.setTempo = function (v) { g.tempo = v; };
     g.setDifficulty = function (v) { difficulty=v; windowSec=v==='easy'?0.42:v==='hard'?0.22:CFG.WINDOW_SEC; };
     g.total = function () { return tiles.length; };
@@ -71,6 +83,7 @@
       if (g.finished) return;
       var adv = dt * g.tempo / spb;
       var s = g.stats;
+      holding.slice().forEach(function (t) { t.held += adv; if (t.held >= t.dur * need) endHold(t, true); });
 
       if (mode === 'learning') {
         var next = nextPending();
@@ -87,8 +100,14 @@
         }
       }
 
-      if (!nextPending() && g.cur > endBeat + CFG.LEAD_OUT_BEATS) { g.finished = true; emit('finish', {}); }
+      if (!holding.length && !nextPending() && g.cur > endBeat + CFG.LEAD_OUT_BEATS) { g.finished = true; emit('finish', {}); }
     };
+
+    g.release = function (lane) {
+      holding.slice().forEach(function (t) { if (t.lane === lane) endHold(t, false); });
+    };
+    // jeda: nada yang sedang ditahan ditutup tanpa hukuman
+    g.cancelHolds = function () { holding.slice().forEach(function (t) { t.state = 'hit'; t.hitAt = 0; }); holding.length = 0; };
 
     g.press = function (lane) {
       if (g.finished) return null;
@@ -128,7 +147,7 @@
 
     g.result = function () {
       var s = g.stats, total = tiles.length;
-      var acc = mode === 'challenge' ? (total ? s.hits / total : 0) : (total ? total / (total + s.wrong) : 0);
+      var acc = mode === 'challenge' ? (total ? (s.hits - s.dropped * 0.5) / total : 0) : (total ? total / (total + s.wrong + s.dropped * 0.5) : 0);
       var pct = Math.round(acc * 100);
       return {
         total: total, accuracy: pct,

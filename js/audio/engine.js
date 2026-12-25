@@ -3,16 +3,28 @@
   'use strict';
 
   var ctx = null, master = null, analyser = null;
-  var voices = new Map();
+  var voices = new Map();   // voiceKey -> suara yang sedang ditahan
+  var live = new Set();     // semua suara yang masih berbunyi
+  var MAX_VOICES = 24, muted = false;
+  var TTL = { piano: 4500, xylophone: 1400, drum: 1600 };   // ms; alat lain dibersihkan saat dilepas
+
+  function dispose(v, delay) {
+    clearTimeout(v.timer);
+    v.timer = setTimeout(function () { live.delete(v); v.bus.disconnect(); if (voices.get(v.key) === v) voices.delete(v.key); }, delay);
+  }
+  function steal() {
+    var v = live.values().next().value;
+    live.delete(v); v.bus.gain.setTargetAtTime(0, ctx.currentTime, 0.01); v.release(); dispose(v, 60);
+  }
   var volume = 1;
   var lastGestureAt = 0;
 
   function init() {
     if (ctx) return;
     var AC = window.AudioContext || window.webkitAudioContext;
-    ctx = new AC();
+    ctx = new AC({ latencyHint: 'interactive' });
     master = ctx.createGain();
-    master.gain.value = 0.8 * volume;
+    master.gain.value = muted ? 0 : 0.8 * volume;
 
     var comp = ctx.createDynamicsCompressor();
     analyser = ctx.createAnalyser();
@@ -32,9 +44,15 @@
       if (ctx.state === 'suspended') { var resume = ctx.resume(); if (resume && resume.catch) resume.catch(function () {}); }
       var key = voiceKey || noteId;
       L.audio.noteOff(key);
-      voices.set(key, inst.sound(ctx, master, noteId, variant));
+      while (live.size >= MAX_VOICES) steal();
+      var bus = ctx.createGain(); bus.connect(master);
+      var v = { key: key, bus: bus, release: inst.sound(ctx, bus, noteId, variant).release };
+      voices.set(key, v); live.add(v);
+      if (TTL[instrumentId]) dispose(v, TTL[instrumentId]);
     },
-    setVolume: function (v) { volume = v; if (master) master.gain.value = 0.8 * v; },
+    setVolume: function (v) { volume = v; if (master) master.gain.value = muted ? 0 : 0.8 * v; },
+    setMuted: function (m) { muted = m; if (master) master.gain.value = m ? 0 : 0.8 * volume; },
+    activeVoices: function () { return live.size; },
     // bunyi ketukan / melodi pengiring
     tick: function (freq) {
       init();
@@ -45,11 +63,11 @@
     },
     noteOff: function (voiceKey) {
       var v = voices.get(voiceKey);
-      if (v) { v.release(); voices.delete(voiceKey); }
+      if (v) { v.release(); voices.delete(voiceKey); dispose(v, 500); }
     },
     unlock: function () { init(); if (ctx.state === 'suspended') { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); } },
     stopAll: function () {
-      voices.forEach(function (v) { v.release(); });
+      live.forEach(function (v) { v.release(); dispose(v, 500); });
       voices.clear();
     },
     // null sebelum ada suara pertama (browser butuh interaksi pengguna dulu)

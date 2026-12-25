@@ -19,7 +19,7 @@
   var activeId = null;   // null = mode tamu (belum ada profil)
   var profileIndex = [];
   function profileKey(id) { return KEY + '.' + (id || 'guest'); }
-  var AGES = [4, 5, 6];
+  var AGES = [4, 5, 6, 7, 8];
   var DEFAULT_NAME = 'Teman Musik';
   var AVATARS = ['🧒', '👧', '🦁', '🐰', '🐻', '🐼', '🦊', '🐯'];
 
@@ -119,7 +119,7 @@
       if (name.length > 16) return { field: 'name', message: 'Nama maksimal 16 huruf.' };
       if (profileIndex.some(function (p) { return p.id !== exceptId && String(p.name).toLowerCase() === name.toLowerCase(); }))
         return { field: 'name', message: 'Nama ini sudah dipakai. Coba tambahkan inisial.' };
-      if (AGES.indexOf(Number(input.age)) === -1) return { field: 'age', message: 'Pilih umur 4, 5, atau 6 tahun.' };
+      if (AGES.indexOf(Number(input.age)) === -1) return { field: 'age', message: 'Pilih umur 4 sampai 8 tahun.' };
       if (AVATARS.indexOf(input.avatar) === -1) return { field: 'avatar', message: 'Pilih satu avatar.' };
       return null;
     },

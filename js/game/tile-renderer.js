@@ -65,6 +65,12 @@
         roundRect(c, x, y, tw, th, 12);
         c.fill();
         c.shadowBlur = 0;
+        if (t.state === 'holding') {           // progres tahan: terisi dari bawah
+          var p = Math.min(1, t.held / (t.dur * game.holdRatio));
+          var vis = Math.min(y + th, line) - y;
+          c.fillStyle = 'rgba(255,255,255,.65)';
+          roundRect(c, x, y + Math.max(0, vis) * (1 - p), tw, Math.max(0, vis) * p, 12); c.fill();
+        }
 
         c.fillStyle = 'rgba(255,255,255,.28)';           // kilau di atas balok
         roundRect(c, x + 6, y + 5, tw - 12, Math.min(10, th / 3), 5);
@@ -74,6 +80,7 @@
         c.font = '800 ' + Math.max(12, Math.min(18, laneW * 0.22)) + 'px Inter, system-ui, sans-serif';
         c.textAlign = 'center'; c.textBaseline = 'bottom';
         c.fillText(lanes[t.lane].label, x + tw / 2, y + th - 8, tw - 6);
+        if (game.isLong(t)) c.fillText(t.state === 'holding' ? 'TERUS!' : 'TAHAN', x + tw / 2, Math.min(y + th, line) - 30, tw - 4);
         c.globalAlpha = 1;
       });
 

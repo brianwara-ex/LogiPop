@@ -26,9 +26,14 @@
     o.frequency.exponentialRampToValueAtTime(to, t + dur);
     o.connect(env(ctx, dest, vol, dur)); o.start(t); o.stop(t + dur);
   }
+  var buffers = {};   // buffer noise dibuat sekali lalu dipakai ulang
   function noise(ctx, dest, hp, vol, dur) {
-    var b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate), d = b.getChannelData(0);
-    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    var b = buffers[dur];
+    if (!b) {
+      b = buffers[dur] = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate);
+      var d = b.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
     var s = ctx.createBufferSource(), f = ctx.createBiquadFilter();
     s.buffer = b; f.type = 'highpass'; f.frequency.value = hp;
     s.connect(f); f.connect(env(ctx, dest, vol, dur)); s.start();

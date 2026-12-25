@@ -11,10 +11,12 @@
   var SILENT = ['#/play', '#/free-play', '#/tutorial-learn'];   // agar tidak menabrak suara alat musik
   function update() {
     bgm.volume = 0.35 * L.profile.settings().musicVolume;
+    L.audio.setMuted(!on);
     if (on && !document.hidden && SILENT.indexOf(location.hash) === -1) bgm.play().catch(function () {});
     else bgm.pause();
   }
   function sfx(name) {
+    if (!on) return;
     var a = new Audio('assets/audio/' + name + '.mp3');
     a.volume = L.profile.settings().effectVolume;
     a.play().catch(function () {});
@@ -23,6 +25,7 @@
     isMusicOn: function () { return on; },
     toggleMusic: function () { on = !on; set('logipop.music.v1', on ? 'on' : 'off'); update(); return on; }
   };
+  L.audio.setMuted(!on);
   // Browser baru mengizinkan musik setelah ada interaksi pertama
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button, a');

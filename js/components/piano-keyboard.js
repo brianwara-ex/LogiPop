@@ -79,6 +79,7 @@
       var prev = pointers.get(e.pointerId);
       var next = noteAt(e.clientX, e.clientY);
       if (next === prev) return;
+      if (!next) return;   // jari keluar dari keyboard: nada tetap ditahan sampai diangkat
       if (prev) noteOff(prev, 'pointer:' + e.pointerId);
       pointers.set(e.pointerId, next);
       if (next) noteOn(next, 'pointer:' + e.pointerId);

@@ -1,0 +1,10 @@
+/* Tipografi brand dan ukuran sentuh untuk anak */
+:root{--font:'Nunito',system-ui,sans-serif}
+body{font-family:var(--font)}
+h1,h2,h3,.navbar__brand{font-family:'Fredoka','Nunito',system-ui,sans-serif}
+.btn,.btn--sm,.difficulty-pick button{min-height:48px;min-width:48px}
+.btn:active,.difficulty-pick button:active,.mute:active{transform:scale(.94)}
+.mute{width:52px;height:52px;flex:none;border-radius:50%;border:3px solid #49371C;background:#FFD166;font-size:1.6rem;cursor:pointer}
+.mute[aria-pressed="true"]{background:#FFAEBB}
+@media(max-width:480px){.navbar__account{gap:6px}.navbar__kid{max-width:64px;overflow:hidden;text-overflow:ellipsis}}
+.game.game--drum .game__lanes{height:clamp(200px,40vh,340px)}.game.game--drum .kit{width:min(100%,1000px,70vh)}.game--drum .keyboard-host.stage--drum{min-height:0;padding-top:24px;padding-bottom:8px}
