@@ -81,6 +81,6 @@
 
   /* Pesta Balon: melodi asli buatan untuk LogiPop. */
   var BALON = L.songs.parse('C4:1 E4:1 G4:2 A4:1 G4:1 E4:2 F4:1 A4:1 C5:2 B4:1 A4:1 G4:2 E4:1 G4:1 A4:1 F4:1 D4:2 E4:2 D4:1 F4:1 E4:1 D4:1 C4:4');
-  L.songs.register({ id: 'pesta-balon', title: 'Pesta Balon', emoji: '🎈', theme: 'peach', level: 'Mudah',
+  L.songs.register({ id: 'pesta-balon', title: 'Pesta Balon', gambar: 'balonku', emoji: '🎈', theme: 'peach', level: 'Mudah',
     piano: { bpm: 96, notes: BALON }, drum: drumFrom(BALON, 96, 'K-S-K-S-KHSHK-C-') });
 })(window.Logipop = window.Logipop || {});

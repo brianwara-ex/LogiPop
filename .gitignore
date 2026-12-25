@@ -1,0 +1,15 @@
+.DS_Store
+.vscode/
+
+# Rahasia dan pengaturan pribadi: jangan pernah masuk Git
+js/firebase/config.js
+*service-account*.json
+*firebase-adminsdk*.json
+.env
+.env.*
+
+# Sisa Firebase CLI
+.firebase/
+.firebaserc
+firebase-debug.log
+firestore-debug.log

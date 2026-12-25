@@ -27,8 +27,8 @@
       }
       energy += (Math.min(1, peak * 5) - energy) * 0.15;
 
-      g.lineWidth = 3; g.lineJoin = 'round'; g.lineCap = 'round';
-      g.strokeStyle = '#3b82f6';
+      g.lineWidth = 5; g.lineJoin = 'round'; g.lineCap = 'round';
+      g.strokeStyle = '#3a86ff';
       g.beginPath();
       for (var i = 0; i <= N; i++) {
         var x = (i / N) * w;

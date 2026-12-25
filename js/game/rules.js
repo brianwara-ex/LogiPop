@@ -45,7 +45,7 @@
     var g = {
       mode: mode, song: song, tiles: tiles,
       tempo: opts.tempo || 1,
-      cur: -CFG.VISIBLE_BEATS,
+      cur: Math.min.apply(null, song.notes.map(function (n) { return n.beat; })) - CFG.VISIBLE_BEATS,   // nada pertama langsung terlihat dari atas
       waiting: false, finished: false,
       stats: { score: 0, combo: 0, maxCombo: 0, hits: 0, perfect: 0, good: 0, misses: 0, wrong: 0, dropped: 0 }
     };

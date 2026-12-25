@@ -1,60 +1,84 @@
-/* ===== Learning & Challenge piano (balok jatuh) ===== */
-.view--game { overflow: hidden; }
-.view--game-learning  { background: linear-gradient(180deg, #1c2c9c 0%, #0b1240 100%); }
-.view--game-challenge { background: linear-gradient(180deg, #3a1578 0%, #170a38 100%); }
-.game { flex: 1; display: flex; flex-direction: column; position: relative; min-height: calc(100dvh - var(--nav-h)); color: #fff; }
-.game__hud { display: grid; grid-template-columns: 1fr minmax(120px, 2fr) 1fr; align-items: center; gap: 12px; padding: 12px clamp(12px, 3vw, 36px); }
-.hud__main { font-weight: 800; font-size: clamp(1rem, 2vw, 1.3rem); letter-spacing: .02em; }
-.view--game-challenge .hud__main { color: #fff; }
-.hud__sub { font-size: .8rem; opacity: .75; margin-top: 2px; min-height: 1em; }
-.hud__right { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
-.progress { height: 12px; border-radius: 999px; background: rgba(255, 255, 255, .18); overflow: hidden; }
-.progress__fill { height: 100%; width: 0; border-radius: 999px; background: #fbbf24; transition: width .2s ease; }
-.view--game-challenge .progress__fill { background: linear-gradient(90deg, #f97316, #fde047); }
-.stars { display: inline-flex; gap: 2px; font-size: 1.15rem; color: rgba(255, 255, 255, .25); }
-.stars .on { color: #fde047; text-shadow: 0 0 8px rgba(253, 224, 71, .7); }
-.stars--big { font-size: 2.2rem; justify-content: center; color: #cbd5e1; }
-.stars--big .on { color: #f59e0b; text-shadow: none; }
-.game__board { flex: 1; width: min(100%, 1000px); margin: 0 auto; padding: 0 12px; display: flex; flex-direction: column; min-height: 0; }
-.game__lanes { position: relative; flex: 1; min-height: 240px; }
+/* ===== Halaman bermain (Belajar dan Tantangan) ===== */
+.view--game .game { width: 100%; max-width: 1360px; height: calc(100dvh - var(--nav-h)); min-height: 560px; margin: 0 auto; padding: 10px clamp(12px, 3vw, 40px) 20px; display: flex; flex-direction: column; gap: 14px; position: relative; }
+.game__hud { flex: none; display: flex; align-items: center; gap: 14px; width: 100%; max-width: 1000px; margin: 0 auto; }
+.hud__bar { flex: 1; min-width: 0; display: flex; align-items: center; gap: 18px; height: 60px; padding: 0 20px; border: var(--tepi); border-radius: var(--r-tombol); background: var(--kertas); box-shadow: 0 5px 0 var(--tinta); }
+.hud__main { font-size: 23px; white-space: nowrap; }
+.hud__sub { order: 3; font: 600 19px/1 var(--judul); white-space: nowrap; }
+.progress { flex: 1; min-width: 40px; height: 22px; border: 3px solid var(--tinta); border-radius: 11px; background: #e4e7f2; overflow: hidden; }
+.progress__fill { height: 100%; width: 0; background: var(--hijau-muda); transition: width .2s ease; }
+.stars { display: inline-flex; gap: 2px; }
+.hud__bar .stars { order: 4; }
+.stars--big { justify-content: center; gap: 8px; }
+.stars--big .bintang-nilai { width: 50px; height: 50px; }
+
+.game__tengah { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 1000px) minmax(150px, 1fr); }
+.game__board { grid-column: 2; min-width: 0; min-height: 0; display: flex; flex-direction: column; border: var(--tepi); border-radius: 30px; overflow: hidden; background: rgba(18, 20, 74, .9); box-shadow: var(--bayang); margin-bottom: 8px; }
+.game__lanes { position: relative; flex: 1; min-height: 120px; }
 .game__lanes canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.game .piano { height: clamp(140px, 24vh, 220px); }
-.combo { position: absolute; left: 0; right: 0; top: 14%; text-align: center; font-weight: 800; font-size: clamp(1.4rem, 3.4vw, 2.4rem); color: #fde047; text-shadow: 0 3px 12px rgba(0, 0, 0, .45); pointer-events: none; }
+.game__teman { grid-column: 3; align-self: end; justify-self: center; width: 150px; padding-bottom: 6px; }
+.game__teman .hewan { width: 150px; }
+.game__teman .ucapan { max-width: 190px; }
+@media (max-width: 1279px) { .game__tengah { grid-template-columns: minmax(0, 1fr); } .game__board { grid-column: 1; width: 100%; max-width: 1000px; margin: 0 auto 8px; } .game__teman { display: none; } }
+.game .keyboard-host { flex: none; max-width: 100%; }
+.game .piano, .game .papan { --t: clamp(140px, 27vh, 240px); height: var(--t); }
+.combo { position: absolute; left: 0; right: 0; top: 12%; text-align: center; font: 700 clamp(28px, 3.6vw, 44px)/1.1 var(--judul); color: var(--kuning); -webkit-text-stroke: .2em var(--tinta); paint-order: stroke fill; pointer-events: none; }
 .combo.pop { animation: combo-pop .25s ease; }
-@keyframes combo-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
-.key.is-target { animation: target-pulse .9s ease-in-out infinite; z-index: 3; }
-@keyframes target-pulse {
-  0%, 100% { box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .14), 0 0 0 0 rgba(255, 255, 255, .0); filter: brightness(1); }
-  50%      { box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .14), 0 0 0 5px rgba(255, 255, 255, .9), 0 0 26px #fff; filter: brightness(1.2); }
-}
-.game__bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; background: rgba(255, 255, 255, .93); color: #334155; padding: 10px clamp(12px, 3vw, 36px); font-size: .82rem; font-weight: 600; }
-.tempo { display: inline-flex; align-items: center; gap: 10px; }
-.tempo input { width: clamp(100px, 18vw, 200px); accent-color: var(--blue); }
-.tempo span { min-width: 3ch; }
-.game__bar-info:last-child { margin-left: auto; }
-.overlay { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; background: rgba(5, 8, 30, .62); }
+@keyframes combo-pop { 0% { transform: scale(.8); } 60% { transform: scale(1.12); } }
+
+.game__bar { flex: none; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 14px; width: 100%; max-width: 1000px; margin: 0 auto; }
+.tempo { display: inline-flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 20px; border: var(--tepi); border-radius: var(--r-tombol); background: var(--kertas); box-shadow: 0 5px 0 var(--tinta); font: 600 20px/1 var(--judul); }
+.tempo span { min-width: 3.4ch; }
+.game__bar .tanda { margin-left: auto; min-height: 48px; }
+
+/* penggeser (tempo, volume) */
+input[type="range"] { appearance: none; -webkit-appearance: none; height: 44px; margin: 0; background: none; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 14px; border: 3px solid var(--tinta); border-radius: 8px; background: var(--biru-muda); }
+input[type="range"]::-moz-range-track { height: 8px; border: 3px solid var(--tinta); border-radius: 8px; background: var(--biru-muda); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -13px; border: var(--tepi); border-radius: 12px; background: var(--kuning); }
+input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: var(--tepi); border-radius: 12px; background: var(--kuning); }
+.tempo input { width: clamp(90px, 10vw, 190px); }
+
+.overlay { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; overflow: auto; background: rgba(20, 22, 64, .55); }
 .overlay[hidden] { display: none; }
-.panel { background: #fff; color: var(--text); border-radius: var(--radius-lg); padding: 1.8rem 1.6rem; width: min(100%, 380px); display: flex; flex-direction: column; gap: .8rem; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, .4); align-items: stretch; }
-.panel__title { font-size: 1.5rem; font-weight: 800; color: var(--ink); }
-.panel__text { color: var(--muted); line-height: 1.5; margin-bottom: .6rem; }
-.panel .btn--xl { align-self: center; }
-.panel--peach { background: #fde7c8; }
-.panel--peach .btn--white { border: 1px solid rgba(0, 0, 0, .08); }
-.overlay--result { background: #d3e0ff; color: var(--ink); align-content: center; overflow: auto; }
-.bunting { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-around; pointer-events: none; }
-.bunting i { width: 0; height: 0; border-left: 28px solid transparent; border-right: 28px solid transparent; border-top: 46px solid; }
-.result { position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: 2.5rem 1rem 1rem; font-weight: 600; }
-.result p { font-size: 1.05rem; }
-.result__title { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 800; color: #e11d48; letter-spacing: .02em; }
-.result__trophy { font-size: clamp(4rem, 12vw, 6rem); line-height: 1.1; animation: trophy-bob 1.6s ease-in-out infinite; }
-@keyframes trophy-bob { 50% { transform: translateY(-6px) rotate(-3deg); } }
-.result__actions { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
-.result__pal { position: absolute; top: 40%; font-size: clamp(3rem, 8vw, 5rem); }
-.result__pal--l { right: 100%; margin-right: clamp(10px, 4vw, 60px); }
-.result__pal--r { left: 100%; margin-left: clamp(10px, 4vw, 60px); }
-@media (max-width: 640px) { .result__pal { display: none; } }
-.game__bar .btn--ghost { background: #eef3fb; }
-.game .keyboard-host { max-width: 100%; }
-.no-help .key__hint, .no-help .key__label { visibility: hidden; }
-.difficulty-pick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 18px}.difficulty-pick button{border:2px solid #e5e7eb;border-radius:999px;background:#fff;padding:10px 14px;font-weight:800;color:#49371c}.difficulty-pick button.is-selected{border-color:#f59e0b;background:#fff1c2;box-shadow:0 0 0 3px #f59e0b25}
-@media(max-width:520px){.difficulty-pick{gap:6px}.difficulty-pick button{flex:1;padding:9px 8px;font-size:.85rem}}
+.view--game .overlay { position: fixed; padding-top: var(--nav-h); }
+.panel { width: min(100%, 460px); padding: 32px; border: var(--tepi); border-radius: var(--r-kartu); background: var(--kertas); display: flex; flex-direction: column; gap: 18px; text-align: center; box-shadow: var(--bayang); }
+.panel__title { font-size: 36px; }
+.panel__text { color: var(--abu); font-size: 20px; font-weight: 800; }
+.panel--hasil { width: min(100%, 540px); gap: 16px; }
+.hasil__hewan { display: flex; justify-content: center; height: 140px; margin: 0 0 -4px; }
+.hasil__hewan .hewan { height: 100%; }
+.hasil__angka { text-align: center; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0; }
+.hasil__angka div { padding: 12px 6px; border: var(--tepi); border-radius: 20px; background: var(--biru-muda); display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; }
+.hasil__angka div:nth-child(2) { background: #ffe1e6; }
+.hasil__angka div:nth-child(3) { background: #d6f7e7; }
+.hasil__angka dt { font-size: 17px; font-weight: 800; line-height: 1.2; }
+.hasil__angka dd { margin: 0; font: 700 25px/1.1 var(--judul); }
+.difficulty-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.difficulty-pick .chip { padding: 0 6px; }
+.no-help kbd, .no-help .key__label, .no-help .nada__nama, .no-help .pad span, .pref-hide-notes .key__label, .pref-hide-notes .piano kbd, .pref-hide-notes .papan kbd, .pref-hide-notes .nada__nama { visibility: hidden; }
+
+@media (min-width: 1280px) { .game__hud, .game__bar { max-width: min(1000px, 100% - 300px); } }
+@media (max-width: 699px) {
+  .view--game .game { padding: 6px 10px 12px; gap: 12px; }
+  .game__hud { gap: 8px; } .hud__bar { gap: 10px; padding: 0 12px; }
+  .game__hud .btn span, .game__bar .btn[data-volume] span, .game__bar .tanda { display: none; }
+  .game__hud .btn { padding: 0 14px; }
+  .hud__main { font-size: 18px; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .hud__left { min-width: 0; max-width: 40%; }
+  .hud__sub { font-size: 16px; }
+  .stars .bintang-nilai { width: 17px; height: 17px; } .stars { gap: 0; }
+  .stars--big .bintang-nilai { width: 42px; height: 42px; }
+  .game__board { border-radius: 22px; }
+  .game__bar { flex-wrap: nowrap; justify-content: space-between; gap: 8px; }
+  .game__bar .btn { padding: 0 12px; font-size: 16px; }
+  .tempo { padding: 0 12px; gap: 8px; font-size: 16px; } .tempo input { width: 80px; }
+  .panel { padding: 24px 18px; gap: 14px; } .panel__title { font-size: 30px; }
+}
+/* HP mendatar: papan memakai seluruh tinggi layar */
+@media (max-height: 560px) {
+  body[data-page="play"] { --nav-h: 0px; } body[data-page="play"] .navbar { display: none; }
+  .view--game .game { min-height: 0; padding: 6px 10px 10px; gap: 8px; }
+  .hud__bar { height: 48px; } .game__hud .btn { min-height: 48px; } .game__bar { display: none; }
+  .game .piano, .game .papan { --t: 36vh; } .game .piano kbd, .game .papan kbd { display: none; }
+  .game .kit { width: min(60%, 74vh); margin-top: 26px; } .game .pad kbd { display: none; } .game .pad span { padding: 1px 7px; border-width: 2px; font-size: 12px; }
+  .hasil__hewan { height: 72px; } .panel { padding: 16px; gap: 10px; } .panel__title { font-size: 26px; } .panel .btn { min-height: 52px; }
+}

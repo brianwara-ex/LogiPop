@@ -1,53 +1,36 @@
-/* Modal "Create Your Profile" / edit profil. Pakai: L.profileForm.open() atau open(idProfil). */
+/* Dialog buat dan ubah profil anak. Pakai: L.profileForm.open() atau open(idProfil). */
 (function (L) {
   'use strict';
 
-  function choices(name, list, label) {
+  function choices(name, list, label, kelas) {
     return list.map(function (v) {
-      return '<label class="pf-choice"><input type="radio" name="' + name + '" value="' + v + '"><span>' + label(v) + '</span></label>';
+      return '<label class="pf-choice ' + (kelas || '') + '"><input type="radio" name="' + name + '" value="' + v + '"><span>' + label(v) + '</span></label>';
     }).join('');
   }
 
   function open(id) {
     var P = L.profile;
-    if (document.querySelector('.pf')) return;   // cegah modal ganda
-    if (!id && P.listProfiles().length >= P.MAX_PROFILES) {
+    if (!id && P.jumlahLokal() >= P.MAX_PROFILES) {
       L.toast.show('Sudah ada 5 profil. Hapus salah satu untuk membuat yang baru.');
       L.router.go('/profile');
       return;
     }
     var current = id && P.listProfiles().find(function (p) { return p.id === id; });
-    var box = document.createElement('dialog');
-    box.className = 'pf';
-    box.setAttribute('aria-labelledby', 'pf-title');
-    box.innerHTML =
-      '<form novalidate>' +
-        '<h2 id="pf-title">' + (current ? 'Edit Profile' : 'Create Your Profile') + '</h2>' +
-        '<label class="pf-label" for="pf-name">Nama anak</label>' +
-        '<input id="pf-name" class="p-input" name="kid" maxlength="16" autocomplete="off">' +
-        '<fieldset><legend>Umur</legend><div class="pf-row">' + choices('age', P.AGES, function (a) { return a + ' tahun'; }) + '</div></fieldset>' +
-        '<fieldset><legend>Avatar</legend><div class="pf-row">' + choices('avatar', P.AVATARS, String) + '</div></fieldset>' +
+    var d = L.bukaDialog(
+      '<form novalidate aria-labelledby="pf-title">' +
+        '<h2 id="pf-title">' + (current ? 'Ubah profil' : 'Buat profil') + '</h2>' +
+        '<div class="isian"><label for="pf-name">Nama panggilan</label><input id="pf-name" name="kid" maxlength="16" autocomplete="off"></div>' +
+        '<fieldset><legend>Umur</legend><div class="pf-row">' + choices('age', P.AGES, function (a) { return a; }) + '</div></fieldset>' +
+        '<fieldset><legend>Foto hewan</legend><div class="pf-row">' + choices('avatar', P.AVATARS, function (a) { return L.hewan.muka(a) + '<span class="sr-only">' + L.hewan.NAMA[a] + '</span>'; }, 'pf-choice--foto') + '</div></fieldset>' +
         '<p class="pf-error" role="alert"></p>' +
-        '<div class="pf-actions"><button type="button" class="btn btn--ghost" data-cancel>Batal</button>' +
-        '<button type="submit" class="btn btn--primary">' + (current ? 'Simpan Perubahan' : 'Create Profile') + '</button></div>' +
-      '</form>';
-    document.body.appendChild(box);
-
-    var form = box.querySelector('form'), saved = false;
+        '<div class="pf-actions"><button type="button" class="btn btn--ghost btn--sm" data-cancel>Batal</button>' +
+        '<button type="submit" class="btn btn--primary btn--sm">' + (current ? 'Simpan' : 'Buat profil') + '</button></div>' +
+      '</form>');
+    if (!d) return;
+    var box = d.box, form = box.querySelector('form'), saved = false;
     form.elements.kid.value = current ? current.name : '';
     if (current && current.age) form.elements.age.value = String(current.age);
     form.elements.avatar.value = current ? current.avatar : P.AVATARS[0];
-
-    function close() {
-      window.removeEventListener('hashchange', close);
-      if (box.open) box.close();
-      box.remove();
-    }
-    window.addEventListener('hashchange', close);
-    box.addEventListener('close', close);
-    box.querySelector('[data-cancel]').addEventListener('click', close);
-    // Agar mengetik nama tidak ikut membunyikan piano/drum atau menjeda permainan.
-    ['keydown', 'keyup'].forEach(function (t) { box.addEventListener(t, function (e) { e.stopPropagation(); }); });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -60,12 +43,11 @@
         return;
       }
       saved = true;
-      close();
+      d.tutup();
       L.toast.show(current ? 'Profil diperbarui.' : 'Selamat datang, ' + input.name.trim() + '!');
       L.router.go('/profile');
     });
 
-    box.showModal();
     form.elements.kid.focus();
   }
 

@@ -3,30 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Logipop</title>
-  <meta name="description" content="Logipop — ayo main musik bersama!">
+  <title>LogiPop</title>
+  <meta name="description" content="LogiPop: belajar dan bermain musik untuk anak usia 4 sampai 8 tahun.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800&display=swap">
 
-  <!-- Gaya: urutan penting -->
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/menu.css">
-  <link rel="stylesheet" href="css/free-play.css">
-  <link rel="stylesheet" href="css/game.css">
-  <link rel="stylesheet" href="css/tutorial.css">
+  <!-- Gaya: tema dulu, lalu bagian khusus -->
+  <link rel="stylesheet" href="css/tema.css">
+  <link rel="stylesheet" href="css/pemandangan.css">
   <link rel="stylesheet" href="css/instruments/piano.css">
+  <link rel="stylesheet" href="css/instruments/papan.css">
   <link rel="stylesheet" href="css/instruments/drum.css">
-  <link rel="stylesheet" href="css/instruments/drum-stage.css">
+  <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="css/profile.css">
-  <link rel="stylesheet" href="css/kid-assets.css">
-  <link rel="stylesheet" href="css/motion.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap">
-  <link rel="stylesheet" href="css/kid-ui.css">
-  <link rel="icon" href="assets/kid/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/gambar/ikon.svg" type="image/svg+xml">
 </head>
 <body>
+  <div id="scene"></div>
   <div id="app">
     <header id="navbar"></header>
     <main id="view" tabindex="-1"></main>
@@ -38,23 +32,31 @@
   <script src="js/core/state.js"></script>
   <script src="js/core/router.js"></script>
   <!-- Audio & data -->
+  <script src="js/audio/bunyi.js"></script>
   <script src="js/audio/engine.js"></script>
   <script src="js/audio/recorder.js"></script>
+  <script src="js/instruments/nada.js"></script>
   <script src="js/data/songs.js"></script>
   <script src="js/data/songs-extra.js"></script>
+  <script src="js/data/songs-latihan.js"></script>
+  <script src="js/audio/midi.js"></script>
   <!-- Komponen -->
+  <script src="js/components/ikon.js"></script>
+  <script src="js/components/hewan.js"></script>
+  <script src="js/components/pemandangan.js"></script>
   <script src="js/components/navbar.js"></script>
   <script src="js/components/toast.js"></script>
   <script src="js/components/piano-keyboard.js"></script>
   <script src="js/components/drum-kit.js"></script>
+  <script src="js/components/papan-nada.js"></script>
   <script src="js/components/recorder-controls.js"></script>
   <script src="js/components/wave.js"></script>
   <!-- Alat musik: tambah alat baru cukup di sini -->
   <script src="js/instruments/registry.js"></script>
   <script src="js/instruments/piano.js"></script>
-  <script src="js/instruments/xylophone.js"></script>
-  <script src="js/instruments/melodica.js"></script>
   <script src="js/instruments/drum.js"></script>
+  <script src="js/instruments/bernada.js"></script>
+  <script src="js/instruments/melodica.js"></script>
   <!-- Permainan -->
   <script src="js/game/rules.js"></script>
   <script src="js/game/tile-renderer.js"></script>
@@ -62,6 +64,8 @@
   <script src="js/game/drum-stage.js"></script>
   <script src="js/profile/profile-store.js"></script>
   <script src="js/profile/profile-hooks.js"></script>
+  <script src="js/firebase/akun.js"></script>
+  <script src="js/components/dialog.js"></script>
   <script src="js/components/parent-pin.js"></script>
   <script src="js/components/profile-form.js"></script>
   <!-- Halaman, sesuai alur -->
@@ -73,8 +77,10 @@
   <script src="js/pages/play.js"></script>
   <script src="js/pages/tutorial.js"></script>
   <script src="js/pages/profile.js"></script>
+  <script src="js/pages/masuk.js"></script>
   <!-- Mulai -->
   <script src="js/components/audio-keys.js"></script>
+  <script src="js/components/fx.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

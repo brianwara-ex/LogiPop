@@ -1,0 +1,26 @@
+rules_version = '2';
+// Satu akun hanya bisa membaca dan mengubah datanya sendiri. Semua yang lain ditolak.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      function pemilik() { return request.auth != null && request.auth.uid == uid; }
+      function sah() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['username', 'avatar', 'progres', 'izinOrangTua', 'dibuat', 'diubah'])
+          && d.keys().hasAll(['username', 'avatar', 'progres', 'izinOrangTua', 'dibuat', 'diubah'])
+          && d.username is string && d.username.matches('^[a-z0-9_]{3,20}$')
+          && d.username == request.auth.token.email.split('@')[0]
+          && d.avatar in ['singa', 'beruang', 'kelinci', 'panda', 'kelinci-putih']
+          && d.progres is string && d.progres.size() < 60000
+          && d.izinOrangTua == true
+          && d.dibuat is timestamp && d.diubah == request.time;
+      }
+      allow get, delete: if pemilik();
+      allow create: if pemilik() && sah() && request.resource.data.dibuat == request.time;
+      allow update: if pemilik() && sah()
+        && request.resource.data.username == resource.data.username
+        && request.resource.data.dibuat == resource.data.dibuat;
+    }
+    match /{semua=**} { allow read, write: if false; }
+  }
+}

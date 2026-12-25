@@ -1,0 +1,50 @@
+/* ===== Papan delapan nada: xilofon, angklung, suling, ukulele, kalimba ===== */
+.papan { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); --t: clamp(220px, 40vh, 340px); height: var(--t); touch-action: none; user-select: none; -webkit-user-select: none; border: var(--tepi); border-radius: 26px; overflow: hidden; }
+.game .papan { border: 0; border-radius: 0; }
+.nada { position: relative; min-width: 0; padding: 0 0 14px; border: 0; background: none; color: var(--tinta); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; touch-action: none; }
+.nada__nama, .nada kbd { position: relative; }
+.nada__bentuk { position: absolute; inset: 0; pointer-events: none; }
+.nada__bentuk i { position: absolute; display: block; }
+@media (max-width: 640px) { .nada kbd { display: none; } .nada { padding-bottom: 12px; } }
+
+/* xilofon: bilah makin kanan makin pendek */
+.papan--xylophone { --kayu: linear-gradient(var(--tinta) 0 4px, #c98149 4px calc(100% - 4px), var(--tinta) calc(100% - 4px)); background: var(--kayu) 0 24% / 100% 24px no-repeat, var(--kayu) 0 80% / 100% 24px no-repeat, #ffe9bf; }
+.papan--xylophone .nada { padding-bottom: calc(var(--t) * (.05 + var(--i) * .022) + 18px); }
+.papan--xylophone .nada__bentuk { inset: calc(5% + var(--i) * 2.2%) 8%; border: var(--tepi); border-radius: 20px; background: var(--c); box-shadow: inset 0 -9px 0 rgba(43, 45, 66, .16); }
+.papan--xylophone .nada__bentuk::before { content: ''; position: absolute; left: 50%; top: 9%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--tinta); }
+.papan--xylophone .nada__bentuk::after { content: ''; position: absolute; left: 14%; top: 8%; width: 7px; height: 34%; border-radius: 4px; background: rgba(255, 255, 255, .5); }
+.papan--xylophone .is-active .nada__bentuk { animation: n-tekan .16s; filter: brightness(1.07); }
+
+/* angklung: dua tabung bambu bergoyang */
+.papan--angklung { background: linear-gradient(var(--tinta) 0 4px, #c98149 4px 14px, var(--tinta) 14px) 0 7% / 100% 18px no-repeat, #ffeecb; }
+.papan--angklung .nada__bentuk { inset: 0 5% 0; border: solid var(--tinta); border-width: 0 4px; transform-origin: 50% 0; }
+.papan--angklung i { top: 15%; width: 36%; border: var(--tepi); border-radius: 8px 8px 16px 16px; background: linear-gradient(90deg, #ffd98a 0 58%, #eab95e 58%); }
+.papan--angklung i:first-child { left: 8%; height: 44%; } .papan--angklung i:last-child { right: 8%; height: 31%; }
+.papan--angklung .nada::after { content: ''; position: absolute; z-index: 0; left: 5%; right: 5%; bottom: 0; height: 36%; border: var(--tepi); border-bottom: 0; background: var(--c); }
+.papan--angklung .nada__nama, .papan--angklung .nada kbd { z-index: 1; }
+.papan--angklung .is-active i { animation: n-goyang .13s ease-in-out infinite alternate; }
+
+/* suling: lubang jari di sepanjang bambu */
+.papan--suling { background: linear-gradient(transparent 13%, var(--tinta) 13% calc(13% + 4px), #ffd98a calc(13% + 4px) 34%, #eab95e 34% calc(54% - 4px), var(--tinta) calc(54% - 4px) 54%, transparent 54%), #d3f1f7; }
+.papan--suling i { left: 50%; top: 33.5%; width: min(56%, 60px); aspect-ratio: 1; transform: translate(-50%, -50%); border: var(--tepi); border-radius: 50%; background: var(--c); box-shadow: inset 0 -7px 0 rgba(43, 45, 66, .18); }
+.papan--suling .is-active i { background: var(--tinta); box-shadow: 0 0 0 9px var(--c); }
+
+/* ukulele: senar di atas badan kayu */
+.papan--ukulele { background: radial-gradient(circle at 50% 34%, #5a3a2a 0 clamp(38px, 8.4vh, 70px), var(--tinta) clamp(39px, 8.5vh, 71px) clamp(43px, 9vh, 75px), #ffd9a0 clamp(44px, 9.1vh, 76px) clamp(50px, 10vh, 83px), var(--tinta) clamp(51px, 10.1vh, 84px) clamp(54px, 10.6vh, 87px), transparent clamp(55px, 10.7vh, 88px)), #f7b267; }
+.papan--ukulele i { left: 50%; top: 0; bottom: 36%; width: 8px; margin-left: -4px; border: solid var(--tinta); border-width: 0 2px; background: #fff7ea; transform-origin: 50% 0; }
+.papan--ukulele .nada::before { content: ''; position: absolute; left: 7%; right: 7%; bottom: 10px; height: 36%; border: var(--tepi); border-radius: 20px; background: var(--c); box-shadow: inset 0 -8px 0 rgba(43, 45, 66, .16); }
+.papan--ukulele .nada { padding-bottom: 26px; }
+.papan--ukulele .is-active i { animation: n-senar .09s linear 7; background: #fff; }
+
+/* kalimba: lidah logam */
+.papan--kalimba { background: linear-gradient(var(--tinta) 0 4px, #8a5636 4px 18px, var(--tinta) 18px) 0 9% / 100% 22px no-repeat, #eeb67f; }
+.papan--kalimba .nada__bentuk { inset: -4px 12% auto; height: calc(76% + (3.5 - max(var(--i) - 3.5, 3.5 - var(--i))) * 5%); border: var(--tepi); border-radius: 0 0 40px 40px; background: linear-gradient(#f3f6fc 0 46%, var(--tinta) 46% calc(46% + 4px), var(--c) calc(46% + 4px)); box-shadow: inset 0 -9px 0 rgba(43, 45, 66, .16); transform-origin: 50% 0; }
+.papan--kalimba .nada { justify-content: flex-start; padding-top: clamp(80px, 17vh, 158px); }
+.game .papan--kalimba .nada { padding-top: clamp(64px, 13.5vh, 122px); }
+.papan--kalimba .is-active .nada__bentuk { animation: n-lidah .12s linear 3; }
+@media (max-height: 560px) { .game .papan--kalimba .nada { padding-top: 17vh; } }
+
+@keyframes n-tekan { 50% { transform: translateY(5px); } }
+@keyframes n-goyang { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes n-senar { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@keyframes n-lidah { 50% { transform: scaleY(1.025); } }

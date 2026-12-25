@@ -1,45 +1,114 @@
-# Logipop
+# LogiPop
 
-## Alur
-    Beranda → Pilih Mode → Pilih Alat Musik ─┬─ Free Play ──────────────→ Main bebas (#/free-play)
-                                             └─ Learning / Challenge → Pilih Lagu → Main (#/play) → Skor
-Jeda: tombol ⏸ atau `Esc`.
+Website belajar musik untuk anak umur 4 sampai 8 tahun. HTML, CSS, dan JavaScript biasa, tanpa proses build.
 
 ## Menjalankan
-Buka `index.html`, atau `python3 -m http.server 8000`. Urutan `<script>` di index.html penting.
+Pakai salah satu:
+- VS Code: pasang ekstensi Live Server, klik kanan `index.html`, lalu pilih Open with Live Server.
+- Terminal: `python3 -m http.server 8000`, lalu buka `http://localhost:8000`.
+
+Tanpa pengaturan Firebase, semua permainan tetap jalan sebagai tamu. Hanya akun yang belum bisa dipakai.
+
+## Alur
+    Beranda → Pilih Mode → Pilih Alat Musik ─┬─ Main Bebas ───────────────────→ #/free-play
+                                             └─ Belajar / Tantangan → Pilih Lagu → #/play → Hasil
+
+| Mode | Isi |
+|---|---|
+| Belajar | Balok berhenti sampai nada yang benar ditekan |
+| Main Bebas | Bunyikan apa saja, rekam, lalu putar ulang |
+| Tantangan | Tekan tepat waktu. Tingkat Mudah, Sedang, atau Sulit |
+
+Halaman lain: Tutorial (`#/tutorial`), Profil (`#/profile`), dan Masuk (`#/masuk`). Jeda permainan: tombol Jeda atau `Esc`.
 
 ## Struktur
+Yang dipakai website hanya file yang dimuat `index.html`. Urutan `<script>` di sana penting.
+
+    index.html
     js/core/         config (mode), state, router
-    js/instruments/  registry + SATU file per alat musik (data, suara, kontrol)
-    js/pages/        satu halaman per langkah, dipakai semua alat musik
-    js/game/         rules (skor), tile-renderer, backing (pengiring)
-    js/audio/        engine, recorder
-    js/components/   navbar, toast, piano-keyboard, drum-kit, recorder-controls, wave
-    js/data/         songs
-    css/             per halaman; css/instruments/ per alat
-    assets/          images, drum, songs
+    js/audio/        bunyi (semua suara dihitung di browser), engine, recorder, midi (pembaca .mid)
+    js/data/         songs, songs-extra, songs-latihan
+    js/instruments/  registry, nada (Do sampai Do), piano, drum, melodica,
+                     bernada (xilofon, angklung, suling, ukulele, kalimba)
+    js/components/   pemandangan (langit parallax), hewan, ikon, navbar, dialog, toast,
+                     piano-keyboard, drum-kit, papan-nada, recorder-controls, wave,
+                     parent-pin, profile-form, audio-keys, fx
+    js/game/         rules (aturan dan skor), tile-renderer, drum-stage, backing (pengiring)
+    js/profile/      profile-store (data profil), profile-hooks
+    js/firebase/     akun, config.example (contoh pengaturan)
+    js/pages/        satu file per halaman
+    css/tema.css         warna, huruf, tombol, margin, dan kartu semua halaman
+    css/pemandangan.css  langit, parallax, dan gerak hewan
+    css/game.css         layar permainan
+    css/profile.css      halaman Profil dan dialognya
+    css/instruments/     piano, papan (alat bernada), drum
+    assets/gambar/   logo, ikon tab, gambar alat musik, mode, dan lagu (SVG)
+    assets/drum/     gambar bagian drum
+    assets/midi/     contoh file MIDI untuk latihan
+    assets/songs/    tempat MP3 pengiring (opsional)
+    firestore.rules  aturan akses database
+    firebase.json    pengaturan Firebase Hosting dan header keamanan
+
+## Mengubah tampilan
+- **Warna dan ukuran:** ubah variabel di bagian atas `css/tema.css`. Semua halaman ikut berubah.
+- **Waktu di tiap halaman:** `WAKTU` di `js/components/pemandangan.js`. 0 = pagi, 1 = malam.
+- **Warna langit dan kota:** `PAL` di file yang sama.
+- **Warna nada:** `js/instruments/nada.js`.
+
+## Tombol keyboard
+Tombol bawaan ada di satu baris, dan letak tangannya sama untuk semua alat musik: tangan kiri `A S D F`, tangan kanan `G H J K`.
+
+| Tombol | A | S | D | F | G | H | J | K |
+|---|---|---|---|---|---|---|---|---|
+| Alat bernada | Do | Re | Mi | Fa | Sol | La | Si | Do tinggi |
+| Drum | Hi-hat | Snare | Tom 1 | Bass | Tom 2 | Floor Tom | Simbal | |
+
+Tuts hitam piano memakai `W E T Y U`, tepat di atas tuts putihnya. Semua tombol bisa diganti di halaman Profil.
 
 ## Menambah alat musik
-1. Buat `js/instruments/namaalat.js` berisi `L.instruments.register({...})` (penjelasan field di `registry.js`).
-2. Tambahkan `<script>`-nya di `index.html`.
-3. Lagu: pakai data yang sudah ada dengan `chart: 'piano'` / `'drum'` (ID nada harus sama),
-   atau tambahkan data `namaalat` pada lagu di `js/data/songs.js`.
+Alat dengan delapan nada (Do sampai Do):
+1. Tambahkan satu baris di `js/instruments/bernada.js`.
+2. Simpan gambarnya sebagai `assets/gambar/<id>.svg`.
+3. Tambahkan bunyinya di `BUAT` dalam `js/audio/bunyi.js`. Tanpa ini, alat memakai bunyi tiup.
+4. Tambahkan bentuknya di `css/instruments/papan.css` dengan kelas `.papan--<id>`.
 
-Halaman Free Play, Learning, Challenge, dan Tutorial otomatis bisa dipakai.
-Alat dengan tampilan baru (bukan tuts / pad) perlu satu komponen kontrol di `js/components/`.
+Alat dengan bentuk lain: buat `js/instruments/<id>.js` berisi `L.instruments.register({...})`, lalu muat di `index.html`. Penjelasan isiannya ada di `js/instruments/registry.js`.
 
-MP3 belum disertakan: taruh `pelangi.mp3` dan `bintang-kecil.mp3` di `assets/songs/`.
+Alat baru langsung muncul di semua mode dan di Tutorial.
 
+## Menambah lagu
+Tambahkan satu baris di `js/data/songs-latihan.js`. Nada ditulis `NADA:KETUKAN`, dan `R` berarti diam:
 
-## Pembaruan LogiPop
-- Long note (2 ketuk atau lebih) harus ditahan di Piano dan Melodika. Umur 4–8 menentukan kesulitan awal. Titik drum lebih besar.
-- Jalankan: buka folder di VS Code, pasang ekstensi Live Server, klik kanan index.html > Open with Live Server.
-- PIN orang tua (4 angka) untuk edit, hapus, dan reset progres. Lupa PIN: jawab soal perkalian. Ini pengaman dari anak, bukan keamanan data.
-- Sign Up berfungsi: nama, umur 4–6, dan avatar; profil bisa dipilih, diedit, dan dihapus di halaman Profil. Tanpa profil, anak bermain sebagai Tamu.
-- Profil anak lokal: hingga 5 profil, progres dan pengaturan terpisah per profil. Tidak memerlukan login.
-- Alat musik aktif: piano, drum, xilofon, dan melodika.
-- Xilofon dan melodika mendukung klik/sentuh serta tombol keyboard.
-- Challenge Mode memiliki tingkat Mudah, Sedang, dan Sulit. Tempo serta toleransi ketukan menyesuaikan tingkat.
-- Beranda menampilkan identitas LogiPop dan pintasan lagu piano.
+    { id: 'laguku', title: 'Laguku', level: 'Mudah', bpm: 96, not: 'C4:1 D4:1 E4:2 R:1 G4:1' }
 
-Catatan: progres disimpan di LocalStorage browser/perangkat. MP3 pengiring `assets/songs/pelangi.mp3` dan `assets/songs/bintang-kecil.mp3` belum disertakan; permainan tetap dapat berjalan dengan chart nada.
+- Nada yang tersedia: `C4 D4 E4 F4 G4 A4 B4 C5`. Bagian drum dibuat otomatis.
+- Gambarnya `assets/gambar/<id>.svg`, atau pakai gambar lagu lain dengan `gambar: 'mary'`.
+- Anak juga bisa membuka file `.mid` sendiri (maksimal 2 MB) lewat tombol Buka MIDI di halaman Pilih Lagu. File itu hanya dibaca di browser.
+- MP3 pengiring `pelangi.mp3` dan `bintang-kecil.mp3` belum disertakan. Tanpa MP3, pengiringnya dibuat di browser.
+
+## Profil dan PIN orang tua
+- Sampai 5 profil anak per perangkat, masing-masing dengan kemajuan dan pengaturan sendiri. Data disimpan di localStorage.
+- Umur anak menentukan tempo dan tingkat awal.
+- Nada panjang (2 ketuk atau lebih) harus ditahan di piano, angklung, suling, dan melodika.
+- PIN 4 angka diminta sebelum mengubah atau menghapus profil dan menghapus kemajuan. Lupa PIN: jawab soal perkalian. PIN ini hanya pengaman dari anak, bukan keamanan data.
+
+## Akun (Firebase)
+Login memakai username dan kata sandi, tanpa email.
+
+| Data | Disimpan di |
+|---|---|
+| Username, avatar, kemajuan | Firestore, dokumen `users/{uid}` |
+| Kata sandi | Firebase Authentication, dalam bentuk teracak (hash) |
+| Token login | Browser anak, diurus Firebase SDK |
+
+Menyiapkannya:
+1. Buat project di Firebase Console. Buka Authentication, klik Get started, lalu nyalakan Email/Password.
+2. Buat database Firestore, lalu tempel isi `firestore.rules` ke tab Rules.
+3. Salin `js/firebase/config.example.js` menjadi `js/firebase/config.js`, lalu isi `apiKey`, `authDomain`, `projectId`, dan `appId`.
+
+Di Firebase Hosting, pengaturan ini dibaca otomatis, jadi `config.js` tidak ikut diunggah. Di hosting lain, `config.js` perlu diunggah sendiri.
+
+**Keamanan**
+- `config.js` tidak masuk Git. `apiKey` web bukan rahasia; yang melindungi data adalah `firestore.rules`.
+- File service account adalah rahasia dan tidak dibutuhkan website ini. Jangan simpan di folder ini.
+- Kata sandi tidak bisa direset lewat email, jadi orang tua perlu mencatatnya.

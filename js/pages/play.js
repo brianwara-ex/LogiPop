@@ -3,7 +3,6 @@
 (function (L) {
   'use strict';
 
-  var BUNTING = ['#ef4444', '#f97316', '#fbbf24', '#4ade80', '#3b82f6', '#a855f7', '#ec4899'];
   function fmt(n) { return n.toLocaleString('id-ID'); }
 
   function render(root, ctx) {
@@ -14,7 +13,7 @@
     var song = { title: meta.title, bpm: chart.bpm, notes: chart.notes };
     var variant = ins.variants && ins.variants[0].label;
 
-    document.title = L.helpers.findMode(modeId).title + ' · Logipop';
+    document.title = L.helpers.findMode(modeId).title + ' · LogiPop';
     root.classList.add('view--game-' + modeId);
 
     var lanes = ins.lanes;
@@ -24,87 +23,83 @@
     var age = (kid && kid.age) || 6;
     var owner = kid ? kid.id : 'guest';
     var difficulty = (s.difficultyFor === owner && s.difficulty) || (age <= 5 ? 'easy' : age <= 7 ? 'medium' : 'hard');
-    var canHold = instrumentId === 'piano' || instrumentId === 'melodica';
+    var canHold = !!ins.tahan;
     var difficultyTempo = { easy:0.8, medium:1, hard:1.2 };
     var tempoPref = isChallenge ? difficultyTempo[difficulty] : (age <= 5 ? 0.6 : age <= 7 ? 0.75 : 0.9);
     var game = null, phase = 'ready', raf = 0, lastT = performance.now();
     var backing = L.createBacking(chart);
 
     /* ---------- DOM ---------- */
-    var bunting = BUNTING.concat(BUNTING).map(function (c) { return '<i style="border-top-color:' + c + '"></i>'; }).join('');
+    var teman = { learning: 'kelinci', challenge: 'singa' }[modeId];
     root.innerHTML =
       '<section class="game">' +
         '<div class="game__hud">' +
-          '<div class="hud__left"><div class="hud__main" data-hud-main></div><div class="hud__sub" data-hud-sub></div></div>' +
-          '<div class="hud__mid"><div class="progress"><div class="progress__fill" data-progress></div></div></div>' +
-          '<div class="hud__right">' +
-            (isChallenge ? '<div class="stars" data-stars aria-label="Bintang">' + '<span>★</span>'.repeat(5) + '</div>' : '') +
-            '<button class="btn btn--ghost btn--sm" type="button" data-pause aria-label="Jeda">⏸ Jeda</button>' +
-          '</div>' +
-        '</div>' +
+          '<button class="btn btn--ghost btn--sm" type="button" data-pause>' + L.ikon('jeda') + '<span>Jeda</span></button>' +
+          '<div class="hud__bar"><div class="hud__left"><h1 class="hud__main">' + L.helpers.esc(song.title) + '</h1></div><div class="hud__sub" data-hud-sub></div>' +
+          '<div class="progress" role="progressbar" aria-label="Kemajuan lagu" aria-valuemin="0" aria-valuemax="100" data-progress-box><div class="progress__fill" data-progress></div></div>' +
+          (isChallenge ? '<div class="stars" data-stars aria-label="Bintang">' + L.bintang(0) + '</div>' : '') +
+        '</div></div>' +
 
-        '<div class="game__board">' +
-          '<div class="game__lanes"><canvas data-canvas aria-hidden="true"></canvas><div class="combo" data-combo></div></div>' +
-          '<div class="keyboard-host stage--' + ins.id + '"></div>' +
+        '<div class="game__tengah">' +
+          '<div class="game__board">' +
+            '<div class="game__lanes"><canvas data-canvas aria-hidden="true"></canvas><div class="combo" data-combo></div></div>' +
+            '<div class="keyboard-host stage--' + ins.id + '"></div>' +
+          '</div>' +
+          '<div class="game__teman" data-teman></div>' +
         '</div>' +
 
         '<div class="game__bar">' +
           (isChallenge ? '' :
             '<label class="tempo">Tempo <input type="range" min="0.5" max="1.5" step="0.05" value="' + tempoPref + '" data-tempo>' +
             '<span data-tempo-val></span></label>') +
-          '<button class="btn btn--ghost btn--sm" type="button" data-volume>🔉 Volume 100%</button>' +
-          (isChallenge ? '' : '<button class="btn btn--ghost btn--sm" type="button" data-help>Bantuan Huruf</button>') +
-          '<span class="game__bar-info">Lagu: ' + song.title + '</span>' +
-          '<span class="game__bar-info">Mode: ' + (isChallenge ? 'Tantangan' : 'Belajar') + '</span>' +
+          '<button class="btn btn--ghost btn--sm" type="button" data-volume>' + L.ikon('suara') + '<span>Volume 100%</span></button>' +
+          (isChallenge ? '' : '<button class="btn btn--ghost btn--sm" type="button" data-help aria-pressed="false">Tanpa huruf</button>') +
+          '<span class="tanda">' + ins.name + ', ' + (isChallenge ? 'Tantangan' : 'Belajar') + '</span>' +
         '</div>' +
 
-        /* Overlay: mulai */
+        /* Lapisan: mulai */
         '<div class="overlay" data-ov-start>' +
           '<div class="panel">' +
-            '<h2 class="panel__title">' + song.title + '</h2>' +
+            '<h2 class="panel__title">' + L.helpers.esc(song.title) + '</h2>' +
             '<p class="panel__text">' + (isChallenge
-              ? 'Pilih tingkat tantangan, lalu tekan nada tepat saat balok menyentuh garis. Jaga kombo-mu!'
-              : 'Balok akan berhenti menunggumu. Tekan tuts yang menyala untuk lanjut.') + '</p>' +
+              ? 'Pilih tingkatnya, lalu tekan nada tepat saat balok menyentuh garis.'
+              : 'Balok berhenti menunggumu. Tekan nada yang menyala untuk lanjut.') + '</p>' +
             (isChallenge ? '<div class="difficulty-pick" role="group" aria-label="Tingkat kesulitan">' +
-              '<button type="button" data-difficulty="easy" class="'+(difficulty==='easy'?'is-selected':'')+'">🌱 Mudah</button>' +
-              '<button type="button" data-difficulty="medium" class="'+(difficulty==='medium'?'is-selected':'')+'">⭐ Sedang</button>' +
-              '<button type="button" data-difficulty="hard" class="'+(difficulty==='hard'?'is-selected':'')+'">🔥 Sulit</button></div>' : '') +
-            '<button class="btn btn--primary btn--xl" type="button" data-start>Mulai!</button>' +
+              [['easy', 'Mudah'], ['medium', 'Sedang'], ['hard', 'Sulit']].map(function (t) {
+                return '<button type="button" class="chip' + (difficulty === t[0] ? ' is-selected' : '') + '" data-difficulty="' + t[0] + '" aria-pressed="' + (difficulty === t[0]) + '">' + t[1] + '</button>';
+              }).join('') + '</div>' : '') +
+            '<button class="btn btn--primary" type="button" data-start>' + L.ikon('main') + 'Mulai</button>' +
+            '<button class="btn btn--ghost btn--sm" type="button" data-act="songs">Pilih lagu lain</button>' +
           '</div>' +
         '</div>' +
 
-        /* Overlay: jeda */
+        /* Lapisan: jeda */
         '<div class="overlay" data-ov-pause hidden>' +
-          '<div class="panel panel--peach">' +
-            '<h2 class="panel__title">Permainan Jeda</h2>' +
-            '<button class="btn btn--primary" type="button" data-act="resume">Lanjutkan</button>' +
-            '<button class="btn btn--white" type="button" data-act="restart">Ulangi Lagu</button>' +
-            '<button class="btn btn--white" type="button" data-act="songs">Pilih Lagu Lain</button>' +
-            '<button class="btn btn--white" type="button" data-act="home">Kembali ke Menu Utama</button>' +
+          '<div class="panel">' +
+            '<h2 class="panel__title">Istirahat dulu</h2>' +
+            '<button class="btn btn--primary" type="button" data-act="resume">' + L.ikon('main') + 'Lanjutkan</button>' +
+            '<button class="btn btn--ghost btn--sm" type="button" data-act="restart">' + L.ikon('ulang') + 'Ulangi lagu</button>' +
+            '<button class="btn btn--ghost btn--sm" type="button" data-act="songs">Pilih lagu lain</button>' +
+            '<button class="btn btn--ghost btn--sm" type="button" data-act="home">' + L.ikon('rumah') + 'Ke Beranda</button>' +
           '</div>' +
         '</div>' +
 
-        /* Overlay: hasil */
-        '<div class="overlay overlay--result" data-ov-result hidden>' +
-          '<div class="bunting" aria-hidden="true">' + bunting + '</div>' +
-          '<div class="result">' +
-            '<span class="result__pal result__pal--l" aria-hidden="true">🦁</span>' +
-            '<span class="result__pal result__pal--r" aria-hidden="true">🐰</span>' +
-            '<h2 class="result__title" data-r-title></h2>' +
-            '<div class="result__trophy" aria-hidden="true">🏆</div>' +
-            '<div class="stars stars--big" data-r-stars>' + '<span>★</span>'.repeat(5) + '</div>' +
-            '<p data-r-l1></p><p data-r-l2></p><p data-r-l3></p>' +
-            '<div class="result__actions">' +
-              '<button class="btn btn--primary btn--sm" type="button" data-act="restart">Main Lagi</button>' +
-              '<button class="btn btn--white btn--sm" type="button" data-act="songs">Pilih Lagu Lain</button>' +
-            '</div>' +
+        /* Lapisan: hasil */
+        '<div class="overlay" data-ov-result hidden>' +
+          '<div class="panel panel--hasil">' +
+            '<div class="hasil__hewan" data-hasil-hewan aria-hidden="true"></div>' +
+            '<h2 class="panel__title" data-r-title></h2>' +
+            '<div class="stars stars--big" data-r-stars>' + L.bintang(0) + '</div>' +
+            '<dl class="hasil__angka"><div><dt data-r-k1></dt><dd data-r-l1></dd></div><div><dt data-r-k2></dt><dd data-r-l2></dd></div><div><dt data-r-k3></dt><dd data-r-l3></dd></div></dl>' +
+            '<button class="btn btn--primary" type="button" data-act="restart">' + L.ikon('ulang') + 'Main lagi</button>' +
+            '<button class="btn btn--ghost btn--sm" type="button" data-act="songs">Pilih lagu lain</button>' +
           '</div>' +
         '</div>' +
       '</section>';
 
     var $ = function (sel) { return root.querySelector(sel); };
     var el = {
-      main: $('[data-hud-main]'), sub: $('[data-hud-sub]'), progress: $('[data-progress]'),
+      sub: $('[data-hud-sub]'), progress: $('[data-progress]'),
       stars: $('[data-stars]'), combo: $('[data-combo]'),
       ovStart: $('[data-ov-start]'), ovPause: $('[data-ov-pause]'), ovResult: $('[data-ov-result]'),
       tempo: $('[data-tempo]'), tempoVal: $('[data-tempo-val]')
@@ -118,8 +113,17 @@
 
     /* ---------- Game, renderer, keyboard ---------- */
     var renderer = L.createTileRenderer($('[data-canvas]'), lanes);
+    var kawan = L.hewan.buat(teman), terakhirBicara = 0;
+    $('[data-teman]').appendChild(kawan);
+    ['singa', 'kelinci', 'beruang'].forEach(function (id) { $('[data-hasil-hewan]').appendChild(L.hewan.buat(id, { diam: true })); });
+    function ujar(teks) {                 // teman di samping papan memberi semangat, tidak terlalu sering
+      var t = performance.now(); if (t - terakhirBicara < 3500) return;
+      terakhirBicara = t; L.hewan.bicara(kawan, teks, 1800);
+    }
 
     function onGameEvent(type, d) {
+      if (type === 'hit' && game && game.stats.hits % 6 === 0) ujar(['Hebat!', 'Lanjut terus!', 'Bagus sekali!'][game.stats.hits / 6 % 3]);
+      else if (type === 'wrong') ujar(isChallenge ? 'Tidak apa-apa!' : 'Coba ' + lanes[game.nextTarget() ? game.nextTarget().lane : d.lane].label + ', ya');
       if (type === 'hold') renderer.addFeedback('Tahan!', d.lane, '#fde047');
       else if (type === 'dropped') renderer.addFeedback('Tahan lebih lama', d.lane, '#fca5a5');
       else if (type === 'hit') {
@@ -142,6 +146,8 @@
     }
     newGame();
 
+    // Harus didaftarkan SEBELUM keyboard: jeda dulu, baru keyboard melepas nada (tanpa hukuman nada panjang)
+    window.addEventListener('blur', pause);
     var controller = ins.createController($('.keyboard-host'), {
       onPlay: function (id) {
         if (phase !== 'playing') return;
@@ -173,15 +179,10 @@
       var r = game.result(), st = r.stats;
       $('[data-r-title]').textContent = r.title;
       setStars($('[data-r-stars]'), r.stars);
-      if (isChallenge) {
-        $('[data-r-l1]').textContent = 'Total Skor: ' + fmt(st.score) + ' Poin';
-        $('[data-r-l2]').textContent = 'Akurasi: ' + r.accuracy + '%';
-        $('[data-r-l3]').textContent = 'Kombo Maks: x' + st.maxCombo;
-      } else {
-        $('[data-r-l1]').textContent = 'Nada benar: ' + st.hits + ' dari ' + r.total;
-        $('[data-r-l2]').textContent = 'Salah tekan: ' + st.wrong;
-        $('[data-r-l3]').textContent = 'Akurasi: ' + r.accuracy + '%';
-      }
+      (isChallenge ? [['Skor', fmt(st.score)], ['Ketepatan', r.accuracy + '%'], ['Kombo terpanjang', String(st.maxCombo)]]
+        : [['Nada benar', st.hits + ' dari ' + r.total], ['Salah tekan', String(st.wrong)], ['Ketepatan', r.accuracy + '%']]
+      ).forEach(function (x, i) { $('[data-r-k' + (i + 1) + ']').textContent = x[0]; $('[data-r-l' + (i + 1) + ']').textContent = x[1]; });
+      root.querySelectorAll('[data-hasil-hewan] .hewan').forEach(function (h) { h.classList.add('is-sapa'); });
       show(el.ovResult, true);
     }
 
@@ -197,13 +198,16 @@
       } else if (e.target.closest('[data-volume]')) {
         volume = volume > 0.9 ? 0.6 : volume > 0.5 ? 0.3 : 1;
         L.audio.setVolume(volume); backing.setVolume(volume);
-        e.target.textContent = '🔉 Volume ' + volume * 100 + '%';
-      } else if (e.target.closest('[data-help]')) $('.keyboard-host').classList.toggle('no-help');
+        $('[data-volume] span').textContent = 'Volume ' + volume * 100 + '%';
+      } else if (e.target.closest('[data-help]')) {
+        var sembunyi = $('.keyboard-host').classList.toggle('no-help');
+        $('[data-help]').textContent = sembunyi ? 'Dengan huruf' : 'Tanpa huruf'; $('[data-help]').setAttribute('aria-pressed', String(sembunyi));
+      }
       else if (e.target.closest('[data-difficulty]')) {
         difficulty = e.target.closest('[data-difficulty]').getAttribute('data-difficulty');
         L.state.set({ difficulty: difficulty, difficultyFor: owner });
         tempoPref = difficultyTempo[difficulty]; game.setDifficulty(difficulty); game.setTempo(tempoPref);
-        root.querySelectorAll('[data-difficulty]').forEach(function (b) { b.classList.toggle('is-selected', b.getAttribute('data-difficulty') === difficulty); });
+        root.querySelectorAll('[data-difficulty]').forEach(function (b) { var pilih = b.getAttribute('data-difficulty') === difficulty; b.classList.toggle('is-selected', pilih); b.setAttribute('aria-pressed', String(pilih)); });
       }
       else if (e.target.closest('[data-start]')) start();
       else if (e.target.closest('[data-pause]')) pause();
@@ -214,7 +218,6 @@
     }
     function onVisibility() { if (document.hidden) pause(); }
     window.addEventListener('keydown', onKey);
-    window.addEventListener('blur', pause);
     document.addEventListener('visibilitychange', onVisibility);
 
     if (el.tempo) {
@@ -232,24 +235,22 @@
     function updateHud() {
       var st = game.stats, total = game.total();
       if (isChallenge) {
-        setText('main', el.main, 'SKOR: ' + fmt(st.score));
-        setText('sub', el.sub, '');
+        setText('sub', el.sub, 'Skor ' + fmt(st.score));
         setStars(el.stars, game.liveStars());
         if (st.combo !== lastCombo) {
           lastCombo = st.combo;
           if (st.combo >= 3) {
-            el.combo.textContent = 'KOMBO x' + st.combo + ' 🔥';
+            el.combo.textContent = 'Kombo ' + st.combo;
             el.combo.classList.remove('pop'); void el.combo.offsetWidth; el.combo.classList.add('pop');
           } else { el.combo.textContent = ''; }
         }
       } else {
-        setText('main', el.main, '♫ ' + ins.name.split(' ')[0]);
-        setText('sub', el.sub, 'Nada: ' + st.hits + ' / ' + total);
+        setText('sub', el.sub, st.hits + ' dari ' + total);
         var t = game.waiting ? game.nextTarget() : null;
         controller.setTarget(t ? t.noteId : null);
       }
       var pct = total ? Math.round(game.done() / total * 100) : 0;
-      if (cache.pct !== pct) { cache.pct = pct; el.progress.style.width = pct + '%'; }
+      if (cache.pct !== pct) { cache.pct = pct; el.progress.style.width = pct + '%'; $('[data-progress-box]').setAttribute('aria-valuenow', pct); }
     }
 
     /* ---------- Loop utama ---------- */

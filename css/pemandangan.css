@@ -1,0 +1,68 @@
+/* ===== Langit, parallax, dan hewan =====
+   Warna lapisan memakai variabel yang diatur js/components/pemandangan.js (pagi, siang, sore, malam) */
+#scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #7ccbee; }
+.langit { position: absolute; inset: 0; background: linear-gradient(var(--a), var(--b) 72%); }
+.lp { position: absolute; left: 0; bottom: 0; height: max(100%, 56vw); width: auto; aspect-ratio: 2200 / 800; max-width: none; pointer-events: none; }
+.l0, .bt0 { top: 0; bottom: auto; }
+.surya, .purnama { position: absolute; width: 200px; height: 200px; margin: -100px; }
+.surya { left: var(--mx); top: var(--my); }
+.purnama { left: var(--bx); top: var(--by); opacity: var(--mlm); }
+.bt0, .nyala { opacity: var(--mlm); }
+/* makin dekat makin cepat bergeser: --g mengikuti waktu/gulir, --p mengikuti tetikus */
+.l0 { transform: translateX(calc(var(--g) * -2% + (var(--p) - 1) * 4px)); }
+.l1 { transform: translateX(calc(var(--g) * -4% + (var(--p) - 1) * 7px)); }
+.l2 { transform: translateX(calc(var(--g) * -9% + (var(--p) - 1) * 13px)); }
+.l3 { transform: translateX(calc(var(--g) * -17% + (var(--p) - 1) * 22px)); }
+.l4 { transform: translateX(calc(var(--g) * -28% + (var(--p) - 1) * 36px)); }
+.awan-jalan { animation: awan-jalan 90s linear infinite alternate; }
+@keyframes awan-jalan { to { transform: translateX(150px); } }
+/* balon pagi terbang naik memberi jalan matahari; balon siang muncul dari balik rumah di sisi lain */
+.balon-pagi { transform: translateY(calc(var(--g) * -1300px)); }
+.balon-siang { transform: translateY(max(0px, calc((.36 - var(--g)) * 1300px))); }
+.melayang { animation: melayang 7s ease-in-out infinite; }
+.sinar { transform-origin: 100px 100px; animation: sinar 40s linear infinite; }
+.kelip { animation: kelip 3s ease-in-out infinite; }
+.kelip:nth-child(2n) { animation-delay: -1.4s; }
+@keyframes melayang { 50% { transform: translateY(-16px) rotate(1.5deg); } }
+@keyframes sinar { to { transform: rotate(360deg); } }
+@keyframes kelip { 50% { opacity: .3; } }
+@media (max-width: 599px) { .surya, .purnama { scale: .66; } }
+@media (orientation: portrait) { .purnama { left: 78%; } }
+
+/* ---------- Kawanan di Beranda ----------
+   Berdiri di depan kota saat pagi, lalu mengintip dari balik semak saat halaman digulir (--sembunyi 0..1) */
+.kawanan { position: absolute; left: 0; right: 0; bottom: 3vh; display: flex; justify-content: center; align-items: flex-end; gap: clamp(4px, 2vw, 34px); filter: brightness(calc(1 - var(--mlm) * .22)); transform: translateY(calc(var(--sembunyi, 0) * var(--turun, 42%))); }
+body:not([data-page="home"]) .kawanan { display: none; }
+.kawanan .hewan { width: clamp(112px, min(15vw, 22vh), 200px); }
+.kawanan .hewan--kelinci { width: clamp(102px, min(13.5vw, 20vh), 180px); }
+@media (max-width: 599px) { .kawanan { --turun: 26%; gap: 0; bottom: 2.4vh; } }
+
+/* ---------- Rig hewan ---------- */
+.hewan { position: relative; display: block; padding: 0; border: 0; background: none; cursor: pointer; aspect-ratio: 760 / 856; border-radius: 24px; }
+.hewan svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hewan .lambai, .hewan .mulut-b { opacity: 0; }
+.hewan .badan { animation: h-napas 4s ease-in-out infinite; }
+.hewan .kepala { animation: h-angguk 4s ease-in-out infinite; }
+.hewan .mata { animation: h-kedip 4.8s linear infinite; }
+.hewan .kuping { animation: h-kuping 6.4s ease-in-out infinite; }
+.hewan .ekor { animation: h-ekor 3.2s ease-in-out infinite; }
+.hewan--beruang * { animation-delay: -1.7s; }
+.hewan--kelinci * { animation-delay: -2.9s; }
+.hewan.is-sapa .lengan { opacity: 0; }
+.hewan.is-sapa .lambai { opacity: 1; animation: h-lambai .7s ease-in-out infinite; animation-delay: 0s; }
+.hewan.is-bicara .mulut-b { animation: h-mulut .34s steps(1) infinite; animation-delay: 0s; }
+.hewan.is-bicara .mulut-t { animation: h-mulut .34s steps(1) infinite reverse; animation-delay: 0s; }
+.hewan.is-lompat svg { animation: h-lompat .5s ease-out; }
+@keyframes h-napas { 50% { transform: scale(1.012, 1.018); } }
+@keyframes h-angguk { 50% { transform: translateY(-5px) rotate(.8deg); } }
+@keyframes h-kedip { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.06); } }
+@keyframes h-kuping { 0%, 82%, 100% { transform: rotate(0); } 86% { transform: rotate(-9deg); } 90% { transform: rotate(4deg); } }
+@keyframes h-ekor { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(7deg); } }
+@keyframes h-lambai { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(11deg); } }
+@keyframes h-mulut { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes h-lompat { 40% { transform: translateY(-9%); } }
+
+.ucapan { position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 2; width: max-content; max-width: 230px; padding: 12px 18px; border: var(--tepi); border-radius: 20px; background: #fff; color: var(--tinta); font: 600 20px/1.25 var(--judul); text-align: center; opacity: 0; transform: translate(-50%, 10px) scale(.92); transition: opacity .18s, transform .18s; pointer-events: none; }
+.ucapan::after { content: ''; position: absolute; left: 50%; bottom: -13px; margin-left: -9px; width: 18px; height: 18px; border: solid var(--tinta); border-width: 0 4px 4px 0; background: #fff; transform: rotate(45deg) skew(8deg, 8deg); }
+.is-bicara .ucapan { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 599px) { .ucapan { max-width: 150px; font-size: 16px; padding: 10px 12px; } .kawanan .hewan:first-child .ucapan { left: 60%; } .kawanan .hewan:last-child .ucapan { left: 34%; } }

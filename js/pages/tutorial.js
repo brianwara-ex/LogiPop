@@ -3,38 +3,33 @@
   'use strict';
 
   L.router.register('/tutorial', {
-    title: 'Tutorial', viewClass: 'view--tutorial',
+    title: 'Tutorial', viewClass: 'view--menu',
     render: function (root, ctx) {
-      root.innerHTML = '<section class="page"><button class="btn btn--ghost btn--sm back" data-back>‹ Beranda</button>' +
-        '<h1 class="title">Mau Belajar Alat Musik Apa?</h1><div class="dcards">' +
-        L.instruments.all().map(function (i) {
-          return '<button type="button" class="dcard dcard--big" data-ins="' + i.id + '"><i>' + i.icon + '</i><b>' + i.name + '</b></button>';
-        }).join('') + '</div></section>';
+      root.innerHTML = '<div class="page"><section class="kotak kotak--pilih">' + L.helpers.kepala('Beranda', 'Mau belajar alat musik apa?') +
+        '<div class="kotak__isi"><div class="card-grid">' + L.instruments.all().map(L.kartuAlat).join('') + '</div></div></section></div>';
       root.querySelector('[data-back]').addEventListener('click', function () { ctx.go('/'); });
-      root.querySelector('.dcards').addEventListener('click', function (e) {
-        var c = e.target.closest('[data-ins]');
+      root.querySelector('.card-grid').addEventListener('click', function (e) {
+        var c = e.target.closest('[data-id]');
         if (!c) return;
-        if (!L.instruments.isReady(c.dataset.ins)) { L.toast.show('Tutorial alat musik ini segera hadir!'); return; }
-        L.state.set({ mode: 'free-play', instrument: c.dataset.ins, song: null });
+        L.state.set({ mode: 'free-play', instrument: c.dataset.id, song: null });
         ctx.go('/tutorial-learn');
       });
     }
   });
 
   L.router.register('/tutorial-learn', {
-    title: 'Tutorial', viewClass: 'view--tutorial',
+    title: 'Tutorial', viewClass: 'view--menu',
     guard: function (s) { return L.instruments.isReady(s.instrument) ? null : '/tutorial'; },
     render: function (root, ctx) {
       var ins = L.instruments.get(L.state.get().instrument);
-      root.innerHTML = '<section class="page"><button class="btn btn--ghost btn--sm back" data-back>‹ Pilih alat musik</button>' +
-        '<h1 class="title">Belajar ' + ins.name + ' Yuk!</h1>' +
-        '<p class="subtitle" data-info>Tekan tombol di keyboard atau klik, lalu dengarkan bunyinya!</p><div class="dcards">' +
-        ins.lanes.map(function (p) {
+      root.innerHTML = '<div class="page"><section class="kotak kotak--halaman">' + L.helpers.kepala('Alat musik', 'Belajar ' + ins.name + ', yuk!') +
+        '<div class="kotak__isi"><p class="subtitle">Tekan tombol di keyboard atau sentuh gambarnya, lalu dengarkan bunyinya.</p>' +
+        '<div class="dcards" style="margin:16px 0 24px">' + ins.lanes.map(function (p) {
           return '<div class="dcard" data-card="' + p.id + '" style="--c:' + p.color + '">' +
             (p.image ? '<img src="' + p.image + '" alt="">' : '') +
             '<b>' + p.label + '</b><kbd>' + L.keyName(p) + '</kbd>' + (p.hint ? '<small>' + p.hint + '</small>' : '') + '</div>';
         }).join('') + '</div><div class="keyboard-host stage--' + ins.id + '"></div>' +
-        '<button class="btn btn--primary" data-go>SAYA SIAP MAIN! →</button></section>';
+        '<div class="tengah" style="margin-top:24px"><button class="btn btn--primary" type="button" data-go>Saya siap main' + L.ikon('kanan') + '</button></div></div></section></div>';
 
       var controller = ins.createController(root.querySelector('.keyboard-host'), {
         onPlay: function (id) {

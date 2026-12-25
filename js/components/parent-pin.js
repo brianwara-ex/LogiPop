@@ -8,24 +8,16 @@
 
   // check(isi) mengembalikan pesan kesalahan, atau '' jika diterima
   function ask(title, check, onOk, onForgot) {
-    if (document.querySelector('.pf')) return;
-    var box = document.createElement('dialog');
-    box.className = 'pf';
-    box.innerHTML = '<form novalidate><h2></h2>' +
-      '<input class="p-input pf-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Isian orang tua">' +
+    var d = L.bukaDialog('<form novalidate><h2></h2>' +
+      '<div class="isian"><input class="pf-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Isian orang tua"></div>' +
       '<p class="pf-error" role="alert"></p>' +
       (onForgot ? '<button type="button" class="btn btn--ghost btn--sm" data-forgot>Lupa PIN?</button>' : '') +
-      '<div class="pf-actions"><button type="button" class="btn btn--ghost" data-cancel>Batal</button>' +
-      '<button type="submit" class="btn btn--primary">Lanjut</button></div></form>';
+      '<div class="pf-actions"><button type="button" class="btn btn--ghost btn--sm" data-cancel>Batal</button>' +
+      '<button type="submit" class="btn btn--primary btn--sm">Lanjut</button></div></form>');
+    if (!d) return;
+    var box = d.box, close = d.tutup, input = box.querySelector('input');
     box.querySelector('h2').textContent = title;
-    document.body.appendChild(box);
-    var input = box.querySelector('input');
-    function close() { window.removeEventListener('hashchange', close); if (box.open) box.close(); box.remove(); }
-    window.addEventListener('hashchange', close);
-    box.addEventListener('close', close);
-    box.querySelector('[data-cancel]').addEventListener('click', close);
     if (onForgot) box.querySelector('[data-forgot]').addEventListener('click', function () { close(); onForgot(); });
-    ['keydown', 'keyup'].forEach(function (t) { box.addEventListener(t, function (e) { e.stopPropagation(); }); });
     box.querySelector('form').addEventListener('submit', function (e) {
       e.preventDefault();
       if (!box.isConnected) return;
@@ -34,7 +26,7 @@
       var value = input.value;
       close(); onOk(value);
     });
-    box.showModal(); input.focus();
+    input.focus();
   }
 
   function create(done) {
