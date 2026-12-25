@@ -1,84 +1,17 @@
-/* ===== Keyboard piano (Free Play & permainan) ===== */
-.keyboard-host {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-.piano {
-  position: relative;
-  display: flex;
-  height: clamp(200px, 40vh, 360px);
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.key {
-  border: 0;
-  padding: 0;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  touch-action: none;
-}
-.key--white {
-  flex: 1;
-  background: var(--key-color);
-  color: #fff;
-  font-weight: 800;
-  border-radius: 0 0 14px 14px;
-  margin: 0 1px;
-  padding-bottom: 14px;
-  gap: .3rem;
-  box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .14);
-  transition: transform .06s ease, filter .06s ease;
-}
-.key--white .key__label {
-  font-size: clamp(.85rem, 1.5vw, 1.15rem);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
-}
-.key--white .key__hint {
-  font-size: .7rem;
-  opacity: .8;
-  background: rgba(0, 0, 0, .18);
-  border-radius: 4px;
-  padding: 1px 6px;
-}
-.key--black {
-  position: absolute;
-  top: 0;
-  height: 62%;
-  z-index: 2;
-  background: linear-gradient(180deg, #232950, #0a0d24);
-  color: #cbd2ff;
-  border-radius: 0 0 10px 10px;
-  padding-bottom: 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, .45), inset 0 -6px 0 rgba(255, 255, 255, .08);
-  transition: transform .06s ease, filter .06s ease;
-}
-.key--black .key__hint {
-  font-size: .7rem;
-  opacity: .75;
-}
-.key.is-active {
-  transform: translateY(3px);
-  filter: brightness(1.18) saturate(1.1);
-}
-.key--white.is-active {
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .14), 0 0 22px var(--key-color);
-}
-.key--black.is-active {
-  background: linear-gradient(180deg, #3a4490, #151a47);
-}
-@media (max-width: 640px) {
-  .key__hint {
-    display: none;
-  }
-}
-
-/* Xylophone bars */
-.xylo-board{display:flex;align-items:stretch;justify-content:center;gap:clamp(5px,1.2vw,12px);width:100%;min-height:clamp(190px,30vw,280px);padding:16px 10px 10px;border-radius:22px;background:linear-gradient(145deg,#fff8e9,#f5e8cf);box-shadow:inset 0 3px 8px #49371c18;touch-action:pan-y;}
-.xylo-bar{flex:1;max-width:92px;min-width:0;height:var(--bar-h);align-self:flex-end;border:0;border-radius:12px 12px 20px 20px;background:linear-gradient(90deg,color-mix(in srgb,var(--bar),white 22%),var(--bar),color-mix(in srgb,var(--bar),black 10%));box-shadow:0 6px 0 color-mix(in srgb,var(--bar),black 20%),0 9px 14px #49371c20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding:10px 2px;color:#49371c;font-weight:800;touch-action: none;user-select:none;-webkit-user-select:none;}
-.xylo-bar small{font-size:.72rem;opacity:.75}.xylo-bar.is-active{transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--bar),black 20%),0 3px 8px #49371c20}.xylo-bar.is-target{outline:4px solid #49371c;outline-offset:2px}
-@media(max-width:520px){.xylo-board{gap:4px;padding:12px 6px;min-height:185px}.xylo-bar{border-radius:9px 9px 15px 15px;font-size:.78rem}.xylo-bar small{font-size:.62rem}}
+/* ===== Keyboard piano dan melodika ===== */
+.keyboard-host { width: 100%; max-width: var(--lebar); margin: 0 auto; }
+.piano { position: relative; display: flex; gap: 4px; height: clamp(210px, 38vh, 330px); padding: 0 0 4px; background: var(--tinta); touch-action: none; user-select: none; -webkit-user-select: none; }
+.kotak .piano { padding: 14px 6px 6px; border-radius: 26px; }
+.key { border: 0; padding: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; touch-action: none; }
+.key--white { flex: 1; min-width: 0; padding-bottom: 20px; border-radius: 0 0 20px 20px; background: linear-gradient(#fff 0 50%, var(--tinta) 50% calc(50% + 4px), var(--key-color) calc(50% + 4px)); box-shadow: inset 0 -9px 0 rgba(43, 45, 66, .2); }
+.key__label, .nada__nama { display: inline-grid; place-items: center; min-width: 58px; min-height: 38px; padding: 0 12px; border: 3px solid var(--tinta); border-radius: 19px; background: #fff; font: 700 clamp(18px, 1.9vw, 23px)/1 var(--judul); }
+.key--black { position: absolute; top: 0; height: 50%; z-index: 2; padding-bottom: 12px; border: solid var(--tinta); border-width: 0 4px 4px; border-radius: 0 0 14px 14px; background: #4a4d6d; box-shadow: inset 0 -9px 0 #383b57; }
+.kotak .key--black { top: 14px; height: calc(50% - 10px); }
+.key--black kbd { border-color: rgba(255, 255, 255, .5); background: none; color: #fff; }
+.key.is-active { box-shadow: inset 0 7px 0 rgba(43, 45, 66, .22); }
+.key--white.is-active { background: var(--key-color); }
+.key--black.is-active { background: var(--biru); }
+.key.is-target, .nada.is-target { animation: nyala .9s ease-in-out infinite; z-index: 1; }
+@keyframes nyala { 0%, 100% { box-shadow: inset 0 0 0 6px var(--kuning), inset 0 0 0 9px var(--tinta); } 50% { box-shadow: inset 0 0 0 11px var(--kuning), inset 0 0 0 14px var(--tinta); } }
+@media (max-width: 640px) { .piano { gap: 3px; } .kotak .piano { padding: 10px 4px 4px; border-radius: 20px; } .kotak .key--black { top: 10px; } .key--white { border-radius: 0 0 14px 14px; padding-bottom: 16px; } .key--white kbd, .key--black kbd { display: none; } .key__label, .nada__nama { min-width: 0; min-height: 30px; padding: 0 7px; border-radius: 15px; font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { .key.is-target, .nada.is-target { box-shadow: inset 0 0 0 8px var(--kuning), inset 0 0 0 11px var(--tinta); } }

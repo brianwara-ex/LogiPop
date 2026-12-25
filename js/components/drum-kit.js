@@ -3,7 +3,7 @@
   'use strict';
 
   // Panggil onHit(idPad) saat tombol drum ditekan. Mengembalikan fungsi untuk berhenti mendengarkan.
-  L.keyName = function (p) { return p.key === ' ' ? 'SPACE' : p.key.toUpperCase(); };
+  L.keyName = function (p) { return p.key === ' ' ? 'Spasi' : p.key.toUpperCase(); };
 
   L.listenPadKeys = function (pads, onHit) {
     function key(e) {
@@ -21,7 +21,7 @@
       return '<button type="button" class="pad" data-pad="' + p.id + '" aria-label="' + p.name +
         '" style="left:' + x[0] + '%;top:' + x[1] + '%;height:' + x[2] + '%;--c:' + p.color + '">' +
         '<img src="' + p.image + '" alt="" draggable="false">' +
-        '<span>[' + L.keyName(p) + '] ' + p.name + '</span></button>';
+        '<span>' + p.name + ' <kbd>' + L.keyName(p) + '</kbd></span></button>';
     }).join('') + '</div>';
     var kit = host.firstChild;
     function animate(id) {

@@ -1,57 +1,25 @@
-/* ===== Tampilan khusus drum ===== */
-.kit {
-  position: relative;
-  width: min(100%, 1000px, 120vh);
-  aspect-ratio: 2.5/1;
-  touch-action: none;
-}
-.pad {
-  position: absolute;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-.pad img {
-  height: 130%;
-  display: block;
-  pointer-events: none;
-}
-.pad span {
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  background: #fff;
-  border: 1px solid #94a3b8;
-  border-radius: 6px;
-  padding: 1px 6px;
-  font-size: clamp(8px, 1.3vw, 13px);
-  font-weight: 800;
-}
-.pad[data-pad="bass"] span {
-  top: 52%;
-}
-.no-help span {
-  display: none;
-}
-.pad.is-hit img {
-  animation: thump .15s;
-}
-.pad.is-next img {
-  filter: drop-shadow(0 0 12px #f59e0b) drop-shadow(0 0 6px #f59e0b);
-}
-@keyframes thump {
-  50% {
-    transform: scale(.93);
-  }
-}
-.pad span { border: 2px solid var(--c); color: #1f2937; }
-.stage--drum { background: #eaf3fb; border-radius: var(--radius-lg); }
-.stage--drum .kit { margin: 48px auto 12px; }
-.game .keyboard-host.stage--drum { padding: 36px 0 8px; margin: 0 auto 8px; }
-.game .kit { width: min(100%, 90vh); margin: 0 auto; }
-.pad span { z-index: 3; }
-.stage--drum .kit { margin-bottom: 40px; }
-.play .stage--drum .kit { margin: 80px auto 40px; }
-.game .stage--drum .kit { margin-bottom: 0; }
+/* ===== Drum kit ===== */
+.stage--drum { background: linear-gradient(#d3f1ff 0 68%, var(--tinta) 68% calc(68% + 4px), #ffd9a0 calc(68% + 4px)); border: var(--tepi); border-radius: 26px; overflow: hidden; }
+.kit { position: relative; width: min(84%, 860px, 105vh); margin: 84px auto 44px; aspect-ratio: 2.5 / 1; touch-action: none; }
+.pad { position: absolute; padding: 0; border: 0; background: none; touch-action: none; }
+.pad img { height: 130%; max-width: none; display: block; pointer-events: none; }
+.pad span { position: absolute; z-index: 3; top: -6px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 11px; border: 3px solid var(--tinta); border-radius: 13px; background: var(--c); color: var(--tinta); white-space: nowrap; font: 600 clamp(13px, 1.35vw, 17px)/1.2 var(--judul); }
+.pad kbd { min-width: 22px; min-height: 24px; padding: 0 6px; border-width: 2px; border-radius: 8px; font-size: 14px; }
+.pad[data-pad="bass"] span { top: 58%; }
+.pad[data-pad="snare"] span { top: 6%; }
+.pad[data-pad="floor"] span { top: 6%; left: 62%; }
+.pad.is-hit img { animation: thump .15s; }
+.pad.is-next img { filter: drop-shadow(0 0 0 #ffb300) drop-shadow(0 0 9px #ffb300) drop-shadow(0 0 4px #ffb300); }
+@keyframes thump { 50% { transform: scale(.94); } }
+@media (max-width: 640px) { .pad kbd { display: none; } .pad span { padding: 2px 7px; font-size: 12px; } .kit { margin: 48px auto 26px; } }
+
+/* ---------- Saat bermain lagu: titik jatuh di atas, drum kit di bawah ---------- */
+.game--drum .drum-head { order: 3; flex: none; font: 600 20px/1 var(--judul); }
+.game--drum .hud__sub, .game--drum .combo { display: none; }
+.game--drum .game__lanes { flex: 1 1 38%; min-height: 110px; }
+.drum-msg { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 44px; padding: 6px 20px; border: solid var(--tinta); border-width: 4px 0; background: #fff; font: 600 19px/1.2 var(--judul); }
+.drum-msg span:first-child { color: #a9530a; }
+.drum-msg span:last-child { color: #c27c00; text-align: right; }
+.game .stage--drum { flex: 0 0 auto; border: 0; border-radius: 0; }
+.game .kit { width: min(84%, 86vh, 820px); margin: clamp(40px, 9.5vh, 82px) auto 0; }
+.no-help .pad span { display: none; }

@@ -5,7 +5,7 @@
     var b = chart.backing, audio = null, beat = 0;
     if (b && b.file) {
       audio = new Audio(b.file);
-      audio.onerror = function () { audio = null; L.toast.show('File lagu belum ada, pakai ketukan pengiring.'); };
+      audio.onerror = function () { audio = null; };   // MP3 belum ada: pakai melodi / ketukan sintetis
     }
     function pause() { if (audio) audio.pause(); }
     return {

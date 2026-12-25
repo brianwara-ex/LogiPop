@@ -24,16 +24,19 @@
     id:'xylophone', name:'Xilofon Ceria', icon:'🎼', theme:'mint', image:'assets/images/xylophone.png', chart:'piano',
     lanes:NOTES, keyHelp:'A–K', sound:sound,
     createController:function(host, o){
-      host.innerHTML='<div class="xylo-board" role="group" aria-label="Bilah xilofon">'+NOTES.map(function(n,i){return '<button type="button" class="xylo-bar" data-note="'+n.id+'" style="--bar:'+n.color+';--bar-h:'+(76+i*2)+'%" aria-label="'+n.label+'"><span>'+n.label+'</span><small>'+n.key.toUpperCase()+'</small></button>';}).join('')+'</div>';
+      host.innerHTML='<div class="xylo-board" role="group" aria-label="Bilah xilofon">'+NOTES.map(function(n,i){return '<button type="button" class="xylo-bar" data-note="'+n.id+'" style="--bar:'+n.color+';--bar-h:'+(76+i*2)+'%" aria-label="'+n.label+'"><span>'+n.label+'</span><small>'+(n.key===' '?'SPASI':n.key.toUpperCase())+'</small></button>';}).join('')+'</div>';
       var board=host.firstChild, active=new Map(), down=new Set();
       function on(id,src){if(!id||active.has(src))return;active.set(src,id);var b=board.querySelector('[data-note="'+id+'"]');if(b)b.classList.add('is-active');o.onPlay(id);}
-      function off(src){var id=active.get(src);if(!id)return;active.delete(src);var b=board.querySelector('[data-note="'+id+'"]');if(b)b.classList.remove('is-active');o.onStop(id);}
+      function off(src){var id=active.get(src);if(!id)return;active.delete(src);if(Array.from(active.values()).indexOf(id)!==-1)return;   // masih ditahan jari / tombol lain
+        var b=board.querySelector('[data-note="'+id+'"]');if(b)b.classList.remove('is-active');o.onStop(id);}
       function downPointer(e){var b=e.target.closest('[data-note]');if(!b)return;e.preventDefault();var src='p'+e.pointerId;on(b.dataset.note,src);}
       function upPointer(e){off('p'+e.pointerId);}
-      function kd(e){if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;var n=NOTES.find(function(x){return x.key===e.key.toLowerCase();});if(n&&!down.has(e.key)){down.add(e.key);on(n.id,'k'+e.key);}}
+      function kd(e){if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;var n=NOTES.find(function(x){return x.key===e.key.toLowerCase();});if(n&&n.key===' ')e.preventDefault();if(n&&!down.has(e.key)){down.add(e.key);on(n.id,'k'+e.key);}}
       function ku(e){down.delete(e.key);off('k'+e.key);}
+      function releaseAll(){down.clear();Array.from(active.keys()).forEach(off);}   // pindah tab: keyup tidak datang
+      window.addEventListener('blur',releaseAll);
       board.addEventListener('pointerdown',downPointer);window.addEventListener('pointerup',upPointer);window.addEventListener('pointercancel',upPointer);window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);
-      return {setActive:function(id,on){var b=board.querySelector('[data-note="'+id+'"]');if(b)b.classList.toggle('is-active',on);},setTarget:function(id){board.querySelectorAll('[data-note]').forEach(function(b){b.classList.toggle('is-target',b.dataset.note===id);});},destroy:function(){window.removeEventListener('pointerup',upPointer);window.removeEventListener('pointercancel',upPointer);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);host.innerHTML='';}};
+      return {setActive:function(id,on){var b=board.querySelector('[data-note="'+id+'"]');if(b)b.classList.toggle('is-active',on);},setTarget:function(id){board.querySelectorAll('[data-note]').forEach(function(b){b.classList.toggle('is-target',b.dataset.note===id);});},destroy:function(){window.removeEventListener('pointerup',upPointer);window.removeEventListener('pointercancel',upPointer);window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);window.removeEventListener('blur',releaseAll);host.innerHTML='';}};
     }
   });
 })(window.Logipop = window.Logipop || {});

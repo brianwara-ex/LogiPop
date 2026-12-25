@@ -19,7 +19,8 @@
     var page = routes[path];
     if (!page) {   // jangan diam-diam: tulis di console supaya salah rute / script gagal dimuat cepat ketahuan
       console.warn('Rute tidak terdaftar:', path);
-      page = routes['/'];
+      if (path !== '/') location.replace('#/');
+      return;
     }
 
     if (page.guard) {
@@ -33,15 +34,17 @@
     }
 
     var view = document.getElementById('view');
+    document.body.dataset.page = path.slice(1) || 'home';
     view.innerHTML = '';
     view.className = 'view ' + (page.viewClass || '');
-    document.title = (page.title ? page.title + ' · ' : '') + 'Logipop';
+    document.title = (page.title ? page.title + ' · ' : '') + 'LogiPop';
 
     var result = page.render(view, { go: go });
     if (typeof result === 'function') cleanup = result;
 
     view.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (L.sky) L.sky.halaman(path);   // langit bergerak ke waktu halaman ini
   }
 
   L.router = {

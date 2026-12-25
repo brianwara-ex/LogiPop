@@ -4,7 +4,7 @@
 
    API:  L.profile.get()                  salinan seluruh data
          L.profile.settings()             { musicVolume, effectVolume, showNotes }
-         L.profile.setName(txt) / setAvatar(emoji) / setSetting(key, value)
+         L.profile.setName(txt) / setAvatar(id) / setSetting(key, value)
          L.profile.recordGame(game)       dipanggil otomatis oleh profile-hooks.js saat lagu selesai
          L.profile.reset()
          L.profile.onChange(fn)           -> fungsi untuk berhenti mendengarkan
@@ -19,20 +19,21 @@
   var activeId = null;   // null = mode tamu (belum ada profil)
   var profileIndex = [];
   function profileKey(id) { return KEY + '.' + (id || 'guest'); }
-  var AGES = [4, 5, 6];
+  var AGES = [4, 5, 6, 7, 8];
   var DEFAULT_NAME = 'Teman Musik';
-  var AVATARS = ['🧒', '👧', '🦁', '🐰', '🐻', '🐼', '🦊', '🐯'];
+  var AVATARS = ['singa', 'beruang', 'kelinci', 'panda', 'kelinci-putih'];   // gambar: L.hewan.muka(id)
+  var LAMA = { '🧒': 'singa', '👧': 'kelinci', '🦁': 'singa', '🐰': 'kelinci', '🐻': 'beruang', '🐼': 'panda', '🦊': 'beruang', '🐯': 'singa' };   // profil versi sebelumnya memakai emoji
 
   /* Daftar lencana. test(data, hasil) dicek tiap lagu selesai. Tambah lencana = tambah satu baris. */
   var BADGES = [
-    { id: 'first',      icon: '🎵', name: 'Nada Pertama',  desc: 'Selesaikan 1 lagu',            color: '#fbbf24', test: function (d) { return d.stats.plays >= 1; } },
-    { id: 'learner',    icon: '📖', name: 'Murid Rajin',   desc: '3 lagu di Learning Mode',      color: '#3b82f6', test: function (d) { return d.stats.learningPlays >= 3; } },
-    { id: 'challenger', icon: '🏆', name: 'Penantang',     desc: 'Selesaikan 1 Challenge',       color: '#f97316', test: function (d) { return d.stats.challengePlays >= 1; } },
-    { id: 'star5',      icon: '⭐', name: 'Bintang Lima',  desc: 'Raih 5 bintang',               color: '#f472b6', test: function (d, r) { return r && r.stars === 5; } },
-    { id: 'combo10',    icon: '🔥', name: 'Kombo 10',      desc: 'Kombo 10 atau lebih',          color: '#ef4444', test: function (d) { return d.stats.bestCombo >= 10; } },
-    { id: 'perfect',    icon: '🎯', name: 'Tepat Sasaran', desc: 'Akurasi 100%',                 color: '#22c55e', test: function (d, r) { return r && r.accuracy >= 100; } },
-    { id: 'allround',   icon: '🎹', name: 'Serba Bisa',    desc: 'Main dengan 2 alat musik',     color: '#a855f7', test: function (d) { return Object.keys(d.stats.instruments).length >= 2; } },
-    { id: 'collector',  icon: '🎶', name: 'Kolektor Lagu', desc: 'Mainkan 3 lagu berbeda',       color: '#14b8a6', test: function (d) { return Object.keys(d.stats.songs).length >= 3; } }
+    { id: 'first',      gambar: 'ode', name: 'Nada Pertama',  desc: 'Selesaikan 1 lagu',            color: '#fbbf24', test: function (d) { return d.stats.plays >= 1; } },
+    { id: 'learner',    gambar: 'belajar', name: 'Murid Rajin',   desc: '3 lagu di mode Belajar',      color: '#3b82f6', test: function (d) { return d.stats.learningPlays >= 3; } },
+    { id: 'challenger', gambar: 'tantangan', name: 'Penantang',     desc: 'Selesaikan 1 Tantangan',       color: '#f97316', test: function (d) { return d.stats.challengePlays >= 1; } },
+    { id: 'star5',      gambar: 'bintang', name: 'Bintang Lima',  desc: 'Raih 5 bintang',               color: '#f472b6', test: function (d, r) { return r && r.stars === 5; } },
+    { id: 'combo10',    gambar: 'drum', name: 'Kombo 10',      desc: 'Kombo 10 atau lebih',          color: '#ef4444', test: function (d) { return d.stats.bestCombo >= 10; } },
+    { id: 'perfect',    gambar: 'xylophone', name: 'Tepat Sasaran', desc: 'Ketepatan 100%',                 color: '#22c55e', test: function (d, r) { return r && r.accuracy >= 100; } },
+    { id: 'allround',   gambar: 'piano', name: 'Serba Bisa',    desc: 'Main dengan 2 alat musik',     color: '#a855f7', test: function (d) { return Object.keys(d.stats.instruments).length >= 2; } },
+    { id: 'collector',  gambar: 'pelangi', name: 'Kolektor Lagu', desc: 'Mainkan 3 lagu berbeda',       color: '#14b8a6', test: function (d) { return Object.keys(d.stats.songs).length >= 3; } }
   ];
 
   function fresh() {
@@ -52,8 +53,9 @@
     try {
       var saved = JSON.parse(localStorage.getItem(storageKey || KEY) || 'null');
       if (saved && typeof saved === 'object') {
-        if (typeof saved.name === 'string' && saved.name.trim()) d.name = saved.name.slice(0, 16);
-        if (AVATARS.indexOf(saved.avatar) !== -1) d.avatar = saved.avatar;
+        if (typeof saved.name === 'string' && saved.name.trim()) d.name = saved.name.slice(0, 20);
+        var foto = LAMA[saved.avatar] || saved.avatar;
+        if (AVATARS.indexOf(foto) !== -1) d.avatar = foto;
         if (AGES.indexOf(saved.age) !== -1) d.age = saved.age;
         if (saved.created) d.created = saved.created;
         if (saved.settings) {
@@ -64,6 +66,7 @@
         Object.assign(d.stats, saved.stats || {});
         d.stats.songs = d.stats.songs || {}; d.stats.instruments = d.stats.instruments || {};
         d.best = saved.best || {}; d.badges = saved.badges || {};
+          Object.keys(d.stats).forEach(function (k) { if (typeof fresh().stats[k] === 'number') d.stats[k] = Number(d.stats[k]) || 0; });
       }
     } catch (e) { /* penyimpanan tidak tersedia / rusak: pakai data baru */ }
     return d;
@@ -119,12 +122,12 @@
       if (name.length > 16) return { field: 'name', message: 'Nama maksimal 16 huruf.' };
       if (profileIndex.some(function (p) { return p.id !== exceptId && String(p.name).toLowerCase() === name.toLowerCase(); }))
         return { field: 'name', message: 'Nama ini sudah dipakai. Coba tambahkan inisial.' };
-      if (AGES.indexOf(Number(input.age)) === -1) return { field: 'age', message: 'Pilih umur 4, 5, atau 6 tahun.' };
+      if (AGES.indexOf(Number(input.age)) === -1) return { field: 'age', message: 'Pilih umur 4 sampai 8 tahun.' };
       if (AVATARS.indexOf(input.avatar) === -1) return { field: 'avatar', message: 'Pilih satu avatar.' };
       return null;
     },
     createProfile: function (input) {
-      if (profileIndex.length >= MAX_PROFILES) return { ok: false, message: 'Sudah ada 5 profil. Hapus salah satu untuk membuat yang baru.' };
+      if (L.profile.jumlahLokal() >= MAX_PROFILES) return { ok: false, message: 'Sudah ada 5 profil. Hapus salah satu untuk membuat yang baru.' };
       var error = L.profile.validate(input);
       if (error) return { ok: false, field: error.field, message: error.message };
       var id = 'child-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
@@ -178,7 +181,7 @@
     settings: function () { return Object.assign({}, data.settings); },
     onChange: function (fn) { listeners.push(fn); return function () { listeners = listeners.filter(function (f) { return f !== fn; }); }; },
 
-    setAvatar: function (emoji) { if (AVATARS.indexOf(emoji) !== -1) { data.avatar = emoji; save(); emit(); } },
+    setAvatar: function (id) { if (AVATARS.indexOf(id) !== -1) { data.avatar = id; save(); emit(); } },
     setSetting: function (key, value) {
       if (!(key in data.settings)) return;
       data.settings[key] = key === 'showNotes' ? !!value : clamp01(value, 1);
@@ -206,9 +209,33 @@
         if (!data.badges[b.id] && b.test(data, r)) { data.badges[b.id] = Date.now(); won.push(b); }
       });
       save(); emit();
-      if (won.length && L.toast) L.toast.show('🏅 Lencana baru: ' + won.map(function (b) { return b.name; }).join(', '));
+      if (won.length && L.toast) L.toast.show('Lencana baru: ' + won.map(function (b) { return b.name; }).join(', '));
       return won;
     },
+
+    jumlahLokal: function () { return profileIndex.filter(function (p) { return !p.akun; }).length; },
+
+    /* ---------- Akun online (dipanggil js/firebase/akun.js) ----------
+       Akun punya satu profil sendiri di browser ini, terpisah dari profil lokal, dan dibersihkan saat keluar. */
+    pasangAkun: function (uid, username, jauh) {
+      var id = 'akun-' + uid, simpanan = null, lokal = null;
+      try { simpanan = jauh.progres ? JSON.parse(jauh.progres) : null; } catch (e) { simpanan = null; }
+      try { lokal = localStorage.getItem(profileKey(id)) ? load(profileKey(id)) : null; } catch (e) { lokal = null; }
+      if (!simpanan) simpanan = lokal || (activeId === null ? JSON.parse(JSON.stringify(data)) : fresh());   // akun baru: progres tamu ikut
+      else if (lokal && lokal.stats.plays > (simpanan.stats ? simpanan.stats.plays : 0)) simpanan = lokal;       // tadi bermain tanpa internet
+      simpanan.name = username;
+      if (jauh.avatar) simpanan.avatar = jauh.avatar;
+      try { localStorage.setItem(profileKey(id), JSON.stringify(simpanan)); } catch (e) { /* abaikan */ }
+      profileIndex = profileIndex.filter(function (p) { return p.id !== id && !p.akun; }).concat({ id: id, akun: true, name: username, avatar: simpanan.avatar, age: null });
+      L.profile.switchProfile(id);
+    },
+    eksporAkun: function (uid) {
+      var id = 'akun-' + uid; if (!profileIndex.some(function (p) { return p.id === id; })) return null;
+      var d = id === activeId ? data : load(profileKey(id));
+      return { avatar: d.avatar, progres: JSON.stringify({ v: d.v, created: d.created, settings: d.settings, stats: d.stats, best: d.best, badges: d.badges }) };
+    },
+    lepasAkun: function (uid) { L.profile.deleteProfile('akun-' + uid); },
+    lepasSemuaAkun: function () { profileIndex.filter(function (p) { return p.akun; }).forEach(function (p) { L.profile.deleteProfile(p.id); }); },
 
     reset: function () { data = Object.assign(fresh(), { name: data.name, age: data.age, avatar: data.avatar, created: data.created, settings: data.settings }); applyUi(); save(); emit(); }
   };

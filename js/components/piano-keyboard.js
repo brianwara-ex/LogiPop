@@ -10,6 +10,8 @@
 (function (L) {
   'use strict';
 
+  function hint(n) { return n.key === ' ' ? 'Spasi' : n.key.toUpperCase(); }
+
   function create(container, opts) {
     var white = opts.whiteKeys, black = opts.blackKeys;
     var all = white.concat(black);
@@ -23,14 +25,13 @@
     white.forEach(function (n) {
       html += '<button type="button" class="key key--white" data-note="' + n.id + '" ' +
               'style="--key-color:' + n.color + '" aria-label="' + n.label + '">' +
-              '<span class="key__hint">' + n.key.toUpperCase() + '</span>' +
-              '<span class="key__label">' + n.label + '</span></button>';
+              '<span class="key__label">' + n.label + '</span><kbd>' + hint(n) + '</kbd></button>';
     });
     black.forEach(function (n) {
       var left = (n.after + 1) * whiteW - blackW / 2;
       html += '<button type="button" class="key key--black" data-note="' + n.id + '" ' +
               'style="left:' + left + '%;width:' + blackW + '%" aria-label="' + n.label + '">' +
-              '<span class="key__hint">' + n.key.toUpperCase() + '</span></button>';
+              '<kbd>' + hint(n) + '</kbd></button>';
     });
     html += '</div>';
     container.innerHTML = html;
@@ -79,6 +80,7 @@
       var prev = pointers.get(e.pointerId);
       var next = noteAt(e.clientX, e.clientY);
       if (next === prev) return;
+      if (!next) return;   // jari keluar dari keyboard: nada tetap ditahan sampai diangkat
       if (prev) noteOff(prev, 'pointer:' + e.pointerId);
       pointers.set(e.pointerId, next);
       if (next) noteOn(next, 'pointer:' + e.pointerId);
@@ -97,7 +99,9 @@
     function onKeyDown(e) {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTyping(e)) return;
       var k = e.key.toLowerCase();
-      if (!byKey[k] || keyboardDown.has(k)) return;
+      if (!byKey[k]) return;
+      if (k === ' ') e.preventDefault();   // spasi jangan menekan tombol lain / menggulir halaman
+      if (keyboardDown.has(k)) return;
       keyboardDown.add(k);
       noteOn(byKey[k].id, 'key:' + k);
     }
@@ -108,6 +112,14 @@
       noteOff(byKey[k].id, 'key:' + k);
     }
 
+    // Pindah tab / jendela: keyup tidak pernah datang, jadi lepaskan semua nada agar tidak macet
+    function releaseAll() {
+      keyboardDown.forEach(function (k) { noteOff(byKey[k].id, 'key:' + k); });
+      keyboardDown.clear();
+      pointers.forEach(function (id, p) { if (id) noteOff(id, 'pointer:' + p); });
+      pointers.clear();
+    }
+
     piano.style.touchAction = 'none';
     piano.addEventListener('pointerdown', onPointerDown);
     piano.addEventListener('pointermove', onPointerMove);
@@ -115,6 +127,7 @@
     window.addEventListener('pointercancel', onPointerUp);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', releaseAll);
     piano.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
     return {
@@ -125,6 +138,7 @@
         window.removeEventListener('pointercancel', onPointerUp);
         window.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('blur', releaseAll);
         container.innerHTML = '';
       }
     };

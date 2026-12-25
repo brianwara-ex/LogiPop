@@ -1,9 +1,9 @@
-/* Free Play untuk SEMUA alat musik. */
+/* Main Bebas untuk SEMUA alat musik. */
 (function (L) {
   'use strict';
 
   L.router.register('/free-play', {
-    title: 'Free Play',
+    title: 'Main Bebas',
     viewClass: 'view--play',
     guard: function (s) {
       if (s.mode !== 'free-play') return '/mode';
@@ -20,23 +20,18 @@
           (v.soon ? ' aria-disabled="true"' : '') + '>' + v.label + '</button>';
       }).join('');
 
-      root.innerHTML =
-        '<section class="play">' +
-          '<div class="play__top">' +
-            '<button class="btn btn--ghost btn--sm back" type="button" data-back>‹ Pilih alat musik</button>' +
-            '<h1 class="play__title">Ayo Mainkan Sesukamu!</h1>' +
-            '<canvas class="play__wave" aria-hidden="true"></canvas>' +
+      root.innerHTML = '<div class="play"><section class="kotak kotak--halaman">' +
+        L.helpers.kepala('Alat musik', 'Mainkan sesukamu', '<span class="tanda">' + ins.name + '</span>') +
+        '<div class="kotak__isi kotak__isi--alat">' +
+          '<canvas class="play__wave" aria-hidden="true"></canvas>' +
+          '<div class="toolbar">' +
+            '<button type="button" class="tool tool--rec" data-rec></button>' +
+            '<button type="button" class="tool" data-replay></button>' +
+            (variants.length > 1 ? '<span class="toolbar__label">Suara</span><div class="toolbar__presets">' + chips + '</div>' : '<div class="toolbar__presets"></div>') +
+            '<span class="toolbar__tip">Bisa juga dengan keyboard, ' + (ins.keyHelp || 'sesuai huruf di layar') + '</span>' +
           '</div>' +
-          '<div class="play__stage">' +
-            '<div class="toolbar">' +
-              '<button type="button" class="tool tool--rec" data-rec></button>' +
-              '<button type="button" class="tool" data-replay></button>' +
-              '<span class="toolbar__label">Suara:</span><div class="toolbar__presets">' + chips + '</div>' +
-              '<span class="toolbar__tip">Tip: mainkan dengan keyboard ' + (ins.keyHelp || '') + '</span>' +
-            '</div>' +
-            '<div class="keyboard-host stage--' + id + '"></div>' +
-          '</div>' +
-        '</section>';
+          '<div class="keyboard-host stage--' + id + '"></div>' +
+        '</div></section></div>';
 
       var controller = ins.createController(root.querySelector('.keyboard-host'), {
         onPlay: function (n, source) { held.add(n); L.audio.noteOn(id, n, source || n, variant); controls.log('on', n); },
@@ -46,7 +41,7 @@
       controls = L.createRecorderControls({
         recBtn: root.querySelector('[data-rec]'),
         playBtn: root.querySelector('[data-replay]'),
-        labels: { rec: '● Rekam', stopRec: '■ Berhenti', play: 'Putar Ulang', stopPlay: 'Hentikan' },
+        labels: { rec: 'Rekam', stopRec: 'Berhenti', play: 'Putar ulang', stopPlay: 'Hentikan' },
         beforeStop: function (rec) { held.forEach(function (n) { rec.log('off', n); }); },
         afterStop: function () {
           replayed.forEach(function (n) { L.audio.noteOff(n); controller.setActive(n, false); });

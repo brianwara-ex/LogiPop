@@ -17,12 +17,11 @@
     var song = L.songs.get(L.state.get().song);
     game_.classList.add('game--drum');
 
-    // Judul di atas: "Lagu | Mode | Skor"
+    // Skor di atas
     var head = document.createElement('div');
     head.className = 'drum-head';
-    head.innerHTML = 'Lagu: ' + song.title + ' ' + song.emoji + ' | Mode: ' +
-      (L.state.get().mode === 'learning' ? 'Belajar' : 'Tantangan') + ' | Skor: <b>0</b>';
-    game_.querySelector('.game__hud').appendChild(head);
+    head.innerHTML = 'Skor <b>0</b>';
+    game_.querySelector('.hud__bar').appendChild(head);
 
     // Baris pesan di antara jalur dan drum kit
     var bar = document.createElement('div');
@@ -35,6 +34,14 @@
     var score = head.querySelector('b');
     var combo = bar.children[0], msg = bar.children[1], stars = bar.children[2];
     var note = 'Siap-siap…';
+    var BEATS = 3.5;   // lebih sedikit ketuk terlihat = jarak antar titik lebih lega
+    canvas.style.touchAction = 'none';
+    canvas.onpointerdown = function (e) {   // seluruh lajur bisa diketuk, bukan hanya gambar drum
+      var box = canvas.getBoundingClientRect();
+      var lane = lanes[Math.floor((e.clientX - box.left) / box.width * lanes.length)];
+      var pad = lane && game_.querySelector('[data-pad="' + lane.id + '"]');
+      if (pad) pad.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+    };
     function set(el, text) { if (el.textContent !== text) el.textContent = text; }
 
     function resize() {
@@ -59,14 +66,15 @@
       c.clearRect(0, 0, w, h);
 
       lanes.forEach(function (p, i) {
-        c.fillStyle = 'rgba(255,255,255,.13)';
-        c.fillRect((i + 1) * laneW - 1, 0, 1, h);
+        c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 2;
+        if (i) { c.setLineDash([8, 8]); c.beginPath(); c.moveTo(i * laneW, 0); c.lineTo(i * laneW, h); c.stroke(); c.setLineDash([]); }
         var pw = laneW * 0.8, ph = h * 0.2, px = i * laneW + laneW * 0.1, py = h - ph - 2;
         pill(px, py, pw, ph);
-        if (target && target.lane === i) { c.fillStyle = p.color; c.fill(); }
-        c.lineWidth = 2; c.strokeStyle = p.color; c.stroke();
-        c.fillStyle = '#fff';
-        c.font = '800 12px Inter, system-ui, sans-serif';
+        var nyala = target && target.lane === i;
+        c.fillStyle = nyala ? p.color : 'rgba(43,45,66,.85)'; c.fill();
+        c.lineWidth = 4; c.strokeStyle = nyala ? '#fff' : p.color; c.stroke();
+        c.fillStyle = nyala ? '#2b2d42' : '#fff';
+        c.font = '700 18px Fredoka, system-ui, sans-serif';
         c.textAlign = 'center'; c.textBaseline = 'middle';
         c.fillText(L.keyName(p), px + pw / 2, py + ph / 2, pw - 6);
       });
@@ -74,22 +82,25 @@
       // titik nada: tepat di tombol saat waktunya ditekan
       var hitY = h * 0.89 - 1;
       game.tiles.forEach(function (t) {
-        var y = hitY * (1 - (t.beat - game.cur) / L.GAME_CONFIG.VISIBLE_BEATS);
-        if (y < -12 || y > h + 12) return;
+        var y = hitY * (1 - (t.beat - game.cur) / BEATS);
+        if (y < -32 || y > h + 32) return;
         var alpha = t.state === 'hit' ? 1 - (now - t.hitAt) / 250 : t.state === 'miss' ? 0.35 : 1;
         if (alpha <= 0) return;
         c.globalAlpha = alpha;
         c.fillStyle = t.state === 'miss' ? '#8892b0' : lanes[t.lane].color;
         c.beginPath();
-        c.arc((t.lane + 0.5) * laneW, y, 11, 0, Math.PI * 2);
+        var rad = Math.max(16, Math.min(30, laneW * 0.4, hitY / BEATS * 0.3));
+        c.arc((t.lane + 0.5) * laneW, y, rad, 0, Math.PI * 2);
         c.fill();
+        c.lineWidth = 4; c.strokeStyle = '#2b2d42'; c.stroke();
+        c.beginPath(); c.arc((t.lane + 0.5) * laneW, y, rad * 0.62, Math.PI * 1.1, Math.PI * 1.6); c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.75)'; c.stroke(); c.lineCap = 'butt';
         c.globalAlpha = 1;
       });
 
       var st = game.stats, ratio = game.total() ? st.hits / game.total() : 0;
       set(score, st.score.toLocaleString('id-ID'));
-      set(combo, game.mode === 'challenge' && st.combo > 1 ? 'KOMBO x' + st.combo + ' 🔥' : '');
-      set(msg, target ? 'Ketuk [ ' + L.keyName(lanes[target.lane]) + ' ] sekarang!' : note);
+      set(combo, game.mode === 'challenge' && st.combo > 1 ? 'Kombo ' + st.combo : '');
+      set(msg, target ? 'Ketuk ' + lanes[target.lane].name + ' sekarang!' : note);
       set(stars, '★'.repeat(ratio >= 0.8 ? 3 : ratio >= 0.5 ? 2 : ratio > 0.15 ? 1 : 0));
     }
 

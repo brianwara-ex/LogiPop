@@ -40,8 +40,8 @@
         c.globalAlpha = (target && target.lane === i) ? 0.22 : 0.07;
         c.fillStyle = lanes[i].color;
         c.fillRect(i * laneW, 0, laneW, h);
-        c.globalAlpha = 0.1; c.fillStyle = '#fff';
-        if (i > 0) c.fillRect(i * laneW - 0.5, 0, 1, h);
+        c.globalAlpha = 0.2; c.strokeStyle = '#fff'; c.lineWidth = 2;
+        if (i > 0) { c.setLineDash([8, 8]); c.beginPath(); c.moveTo(i * laneW, 0); c.lineTo(i * laneW, h); c.stroke(); c.setLineDash([]); }
       }
       c.globalAlpha = 1;
 
@@ -60,27 +60,32 @@
         var y = yTop + 3, th = Math.max(yBottom - yTop - 6, 22);
 
         c.globalAlpha = alpha;
-        c.fillStyle = t.state === 'miss' ? '#8892b0' : lanes[t.lane].color;
-        if (t.state === 'hit') { c.shadowColor = lanes[t.lane].color; c.shadowBlur = 24; }
-        roundRect(c, x, y, tw, th, 12);
-        c.fill();
-        c.shadowBlur = 0;
+        roundRect(c, x + 2, y + 2, tw - 4, th - 4, 18);
+        c.fillStyle = t.state === 'miss' ? '#8892b0' : lanes[t.lane].color; c.fill();
+        if (t.state === 'holding') {           // progres tahan: terisi dari bawah
+          var p = Math.min(1, t.held / (t.dur * game.holdRatio)), vis = Math.max(0, Math.min(y + th, line) - y);
+          c.save(); c.clip(); c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(x, y + vis * (1 - p), tw, vis * p); c.restore();
+        } else if (th >= 34) { c.fillStyle = 'rgba(255,255,255,.45)'; roundRect(c, x + 14, y + 8, tw - 28, 5, 3); c.fill(); }
+        roundRect(c, x + 2, y + 2, tw - 4, th - 4, 18);
+        c.lineWidth = 4; c.strokeStyle = '#2b2d42'; c.stroke();
 
-        c.fillStyle = 'rgba(255,255,255,.28)';           // kilau di atas balok
-        roundRect(c, x + 6, y + 5, tw - 12, Math.min(10, th / 3), 5);
-        c.fill();
-
-        c.fillStyle = '#fff';                             // nama nada
-        c.font = '800 ' + Math.max(12, Math.min(18, laneW * 0.22)) + 'px Inter, system-ui, sans-serif';
-        c.textAlign = 'center'; c.textBaseline = 'bottom';
-        c.fillText(lanes[t.lane].label, x + tw / 2, y + th - 8, tw - 6);
+        // nama nada di dalam pil putih
+        var uk = Math.max(14, Math.min(23, laneW * 0.21)), pt = Math.min(uk + 13, th - 12), dasar = Math.min(y + th, Math.max(line, y + pt + 14)) - 9;
+        var tipis = th < 34;                  // layar pendek: tulis langsung di balok tanpa pil
+        if (tipis) uk = Math.min(uk, Math.max(11, th - 7));
+        c.font = '700 ' + uk + 'px Fredoka, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        var pl = Math.min(tw - 12, Math.max(c.measureText(lanes[t.lane].label).width + uk * 1.1, uk * 2));
+        if (!tipis) {
+          roundRect(c, x + tw / 2 - pl / 2, dasar - pt, pl, pt, pt / 2);
+          c.fillStyle = '#fff'; c.fill(); c.lineWidth = 3; c.stroke();
+        }
+        c.fillStyle = '#2b2d42'; c.fillText(lanes[t.lane].label, x + tw / 2, tipis ? y + th / 2 + 1 : dasar - pt / 2 + 1, pl - 8);
+        if (game.isLong(t) && th > pt + uk + 24) c.fillText(t.state === 'holding' ? 'Terus!' : 'Tahan', x + tw / 2, dasar - pt - uk * 0.75, tw - 12);
         c.globalAlpha = 1;
       });
 
       // garis tekan
-      var grad = c.createLinearGradient(0, 0, w, 0);
-      grad.addColorStop(0, 'rgba(255,255,255,0)'); grad.addColorStop(.5, 'rgba(255,255,255,.9)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
-      c.fillStyle = grad; c.fillRect(0, line, w, 3);
+      c.fillStyle = '#ffd166'; c.fillRect(0, line - 1, w, 7);
 
       // umpan balik ("Sempurna!", dst.)
       feedbacks = feedbacks.filter(function (f) { return now - f.t0 < 700; });
@@ -88,8 +93,9 @@
         var age = (now - f.t0) / 700;
         c.globalAlpha = 1 - age;
         c.fillStyle = f.color;
-        c.font = '800 18px Inter, system-ui, sans-serif';
+        c.font = '700 22px Fredoka, system-ui, sans-serif';
         c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.lineWidth = 6; c.lineJoin = 'round'; c.strokeStyle = '#2b2d42'; c.strokeText(f.text, f.lane * laneW + laneW / 2, line - 46 - age * 50);
         c.fillText(f.text, f.lane * laneW + laneW / 2, line - 46 - age * 50);
       });
       c.globalAlpha = 1;
@@ -98,7 +104,8 @@
     return {
       resize: resize,
       draw: draw,
-      addFeedback: function (text, lane, color) { feedbacks.push({ text: text, lane: lane, color: color, t0: performance.now() }); },
+      addFeedback: function (text, lane, color) { if (feedbacks.length >= 6) feedbacks.shift();
+        feedbacks.push({ text: text, lane: lane, color: color, t0: performance.now() }); },
       reset: function () { feedbacks = []; }
     };
   };
