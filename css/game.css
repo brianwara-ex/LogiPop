@@ -7,7 +7,7 @@
 .progress { flex: 1; min-width: 40px; height: 22px; border: 3px solid var(--tinta); border-radius: 11px; background: #e4e7f2; overflow: hidden; }
 .progress__fill { height: 100%; width: 0; background: var(--hijau-muda); transition: width .2s ease; }
 .stars { display: inline-flex; gap: 2px; }
-.hud__bar .stars { order: 4; }
+.hud__bar .stars { order: 4; flex: none; }
 .stars--big { justify-content: center; gap: 8px; }
 .stars--big .bintang-nilai { width: 50px; height: 50px; }
 
@@ -38,16 +38,17 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 34p
 input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: var(--tepi); border-radius: 12px; background: var(--kuning); }
 .tempo input { width: clamp(90px, 10vw, 190px); }
 
-.overlay { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 16px; overflow: auto; background: rgba(20, 22, 64, .55); }
+.overlay { position: absolute; inset: 0; z-index: 10; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px; overflow: auto; background: rgba(20, 22, 64, .55); }
 .overlay[hidden] { display: none; }
 .view--game .overlay { position: fixed; padding-top: var(--nav-h); }
 .panel { width: min(100%, 460px); padding: 32px; border: var(--tepi); border-radius: var(--r-kartu); background: var(--kertas); display: flex; flex-direction: column; gap: 18px; text-align: center; box-shadow: var(--bayang); }
 .panel__title { font-size: 36px; }
 .panel__text { color: var(--abu); font-size: 20px; font-weight: 800; }
 .panel--hasil { width: min(100%, 540px); gap: 16px; }
-.hasil__hewan { display: flex; justify-content: center; height: 140px; margin: 0 0 -4px; }
-.hasil__hewan .hewan { height: 100%; }
-.hasil__angka { text-align: center; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0; }
+/* hewan mengecil mengikuti lebar kartu, tingginya ikut dari aspect-ratio */
+.hasil__hewan { display: flex; justify-content: center; align-items: flex-end; margin: 0 0 -4px; }
+.hasil__hewan .hewan { flex: 0 1 124px; min-width: 0; }
+.hasil__angka { text-align: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .hasil__angka div { padding: 12px 6px; border: var(--tepi); border-radius: 20px; background: var(--biru-muda); display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; }
 .hasil__angka div:nth-child(2) { background: #ffe1e6; }
 .hasil__angka div:nth-child(3) { background: #d6f7e7; }
@@ -72,7 +73,11 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: var(-
   .game__bar .btn { padding: 0 12px; font-size: 16px; }
   .tempo { padding: 0 12px; gap: 8px; font-size: 16px; } .tempo input { width: 80px; }
   .panel { padding: 24px 18px; gap: 14px; } .panel__title { font-size: 30px; }
+  .hasil__angka { gap: 8px; } .hasil__angka div { padding: 10px 3px; } .hasil__angka dt { font-size: clamp(13px, 4vw, 17px); } .hasil__angka dd { font-size: clamp(20px, 6vw, 25px); }
 }
+/* HP, mode Tantangan: judul sudah ada di kartu awal, jadi tempatnya dipakai skor dan bintang (tetap terbaca pembaca layar) */
+@media (max-width: 479px) { .view--game-challenge .hud__left { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 359px) { .hud__bar { gap: 6px; padding: 0 8px; } .hud__bar .stars .bintang-nilai { width: 14px; height: 14px; } .panel { padding: 20px 10px; } .hasil__angka { gap: 6px; } .hasil__angka div { padding: 10px 0; } }
 /* HP mendatar: papan memakai seluruh tinggi layar */
 @media (max-height: 560px) {
   body[data-page="play"] { --nav-h: 0px; } body[data-page="play"] .navbar { display: none; }
@@ -80,5 +85,5 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: var(-
   .hud__bar { height: 48px; } .game__hud .btn { min-height: 48px; } .game__bar { display: none; }
   .game .piano, .game .papan { --t: 36vh; } .game .piano kbd, .game .papan kbd { display: none; }
   .game .kit { width: min(60%, 74vh); margin-top: 26px; } .game .pad kbd { display: none; } .game .pad span { padding: 1px 7px; border-width: 2px; font-size: 12px; }
-  .hasil__hewan { height: 72px; } .panel { padding: 16px; gap: 10px; } .panel__title { font-size: 26px; } .panel .btn { min-height: 52px; }
+  .hasil__hewan .hewan { flex-basis: 64px; } .panel { padding: 16px; gap: 10px; } .panel__title { font-size: 26px; } .panel .btn { min-height: 52px; }
 }
